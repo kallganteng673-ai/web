@@ -1699,28 +1699,29 @@ const ai_saveH=()=>{ai_trim();try{localStorage.setItem(CHK,JSON.stringify(aiHist
 const EXT={javascript:'js',js:'js',html:'html',css:'css',python:'py',py:'py',json:'json',typescript:'ts',java:'java',php:'php',bash:'sh',sh:'sh',cpp:'cpp',c:'c'};
 function ai_cp(t){try{navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}}
 function codeBox(lang,code){const w=document.createElement('div');w.className='cbox';
- w.innerHTML='<b>Kode '+E(lang||'')+' siap. Mau bentuk apa?</b><br><button data-m="raw">Kode mentah</button><button data-m="file">Unduh file</button>';
- const raw=()=>{w.innerHTML='<b>'+E(lang||'kode')+'</b> <button data-m="ai_cp">Salin</button><button data-m="file">Unduh file</button><pre></pre>';w.querySelector('pre').textContent=code;bind()};
+ w.innerHTML='<b>Kode '+String(lang||'').replace(/[^\w+#.-]/g,'')+' siap. Mau bentuk apa?</b><br><button data-m="raw">Kode mentah</button><button data-m="file">Unduh file</button>';
+ const raw=()=>{w.innerHTML='<b>'+(String(lang||'').replace(/[^\w+#.-]/g,'')||'kode')+'</b> <button data-m="ai_cp">Salin</button><button data-m="file">Unduh file</button><pre></pre>';w.querySelector('pre').textContent=code;bind()};
  const bind=()=>w.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='raw')raw();else if(m==='ai_cp'){ai_cp(code);b.textContent='Tersalin'}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download='kode.'+(EXT[(lang||'').toLowerCase()]||'txt');a.click();b.textContent='Terunduh'}});
  bind();return w}
 function addRich(text){const d=addMsg('ai','');const re=/```(\w*)\n?([\s\S]*?)```/g;let last=0,m;
- const tx=t=>{if(t.ai_trim()){const p=document.createElement('div');p.textContent=t.ai_trim();d.appendChild(p)}};
+ const tx=t=>{if(t.trim()){const p=document.createElement('div');p.textContent=t.trim();d.appendChild(p)}};
  while((m=re.exec(text))){tx(text.slice(last,m.index));d.appendChild(codeBox(m[1],m[2].replace(/\n$/,'')));last=re.lastIndex}tx(text.slice(last));return d}
 async function callAI(payload){let err;for(let i=1;i<=3;i++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
  try{const r=await fetch(WORKER+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ac.signal});clearTimeout(tm);
   if(r.status>=500){err=new Error('server '+r.status)}else return {r,d:await r.json()}}catch(e){clearTimeout(tm);err=e}
  await new Promise(x=>setTimeout(x,1200*i))}throw err}
 function retryBtn(){const b=document.createElement('button');b.className='gbtn';b.textContent='Coba lagi';b.onclick=()=>{b.remove();aiHistory.pop();$('aiIn').value=lastUser;sendAI()};$('chatLog').appendChild(b)}
+const aiDelay=(txt,t0)=>new Promise(r=>setTimeout(r,Math.max(0,Math.min(12000,700+String(txt||'').length*14)-(Date.now()-t0))));
 async function sendAI(){
- let v=$('aiIn').value.ai_trim(); if(!v&&!attach) return; lastUser=v;let full=v,files;
+ let v=$('aiIn').value.trim(); if(!v&&!attach) return; lastUser=v;let full=v,files;
  if(attach){if(attach.text)full+='\n\n[File: '+attach.name+']\n```\n'+attach.text.slice(0,20000)+'\n```';else files=[{name:attach.name,data:attach.data}];addMsg('user',(v?v+'\n':'')+'Lampiran: '+attach.name)}else addMsg('user',v);
  attach=null;$('aiFname').textContent='';$('aiIn').value='';aiHistory.push({role:'user',content:full});ai_saveH();
  const loc=attach?null:localAI(v);
- if(loc){showWait();await new Promise(r=>setTimeout(r,900));hideWait();addRich(loc);aiHistory.push({role:'assistant',content:loc});ai_saveH();return}
- showWait();
- try{const {r,d}=await callAI({system:AI_SYSTEM,role:apiRole(),user:user,model:$('aiModel').value,messages:aiHistory,files:files});hideWait();
-  if(!r.ok){addMsg('ai',d.message||'Fiverun belum aktif.');return}
-  addRich(d.reply);aiHistory.push({role:'assistant',content:d.reply});ai_saveH()}
+ if(loc){const t1=Date.now();showWait();await aiDelay(loc,t1);hideWait();addRich(loc);aiHistory.push({role:'assistant',content:loc});ai_saveH();return}
+ const t0=Date.now(); showWait();
+ try{const {r,d}=await callAI({system:AI_SYSTEM,role:apiRole(),user:user,model:$('aiModel').value,messages:aiHistory,files:files});
+  if(!r.ok){hideWait();addMsg('ai',d.message||'Fiverun belum aktif.');return}
+  await aiDelay(d.reply,t0);hideWait();addRich(d.reply);aiHistory.push({role:'assistant',content:d.reply});ai_saveH()}
  catch(e){hideWait();addMsg('ai',e&&e.name==='AbortError'?'Fiverun kelamaan merespons (timeout 30 detik).':'Gagal menghubungi Fiverun setelah 3 kali coba.');retryBtn()}
 }
 $('aiSend').onclick=sendAI;
