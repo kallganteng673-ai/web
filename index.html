@@ -2631,7 +2631,7 @@ showLogin();
   var uid=0;
   var PO={photo:null,cut:null,zoom:1,shift:0,ratio:'9:16',n:4,sel:0,sparkle:true,hq:false,busy:'',
    cards:[0,1,2,3].map(function(i){ var c=lay(4,i,'9:16'); c.id=i; c.song=null; c.progress=[.42,.63,.55,.37][i]; c.theme='dark'; c.front=false; c.layer=i; return c; }),
-   tex:[],tc:{},tk:0,pl:{},sp:{},res:[],st:'',sq:0,rt:0,drag:null,raf:0,root:null,cv:null,imgs:{}};
+   tex:[],tc:{},tk:0,bt:0,pl:{},sp:{},res:[],st:'',sq:0,rt:0,drag:null,raf:0,root:null,cv:null,imgs:{}};
 
   /* ---- perspektif: kartu dipotong jadi segitiga kecil lalu dipetakan ---- */
   function proj(w,h,c,tx,ty,rz){
@@ -2878,8 +2878,10 @@ showLogin();
   }
   function removeBg(){
    var photo=PO.photo; if(!photo||PO.busy) return;
-   var cv=document.createElement('canvas'); cv.width=photo.width; cv.height=photo.height; cv.getContext('2d').drawImage(photo,0,0);
-   PO.busy='Menyiapkan...'; sync();
+   var mx=PO.hq?1280:896, sc=Math.min(1,mx/Math.max(photo.width,photo.height));
+   var cv=document.createElement('canvas'); cv.width=Math.round(photo.width*sc); cv.height=Math.round(photo.height*sc); cv.getContext('2d').drawImage(photo,0,0,cv.width,cv.height);
+   var my=++PO.bt; PO.busy='Menyiapkan...'; sync();
+   var tm=setTimeout(function(){ if(my!==PO.bt) return; PO.bt++; PO.busy=''; PO.err='Terlalu lama. Coba foto yang lebih kecil, matikan Hasil lebih halus, atau tutup aplikasi lain lalu ulangi.'; sync(); },150000);
    PO.err=''; var urls=['https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm','https://esm.sh/@imgly/background-removal@1.7.0','https://esm.run/@imgly/background-removal@1.7.0'];
    function loadLib(i,last){
     if(i>=urls.length) return Promise.reject(last||new Error('Library tidak bisa dimuat'));
@@ -2890,14 +2892,18 @@ showLogin();
     return loadLib(0).then(function(mod){
      var fn=mod.removeBackground||(mod.default&&mod.default.removeBackground)||mod.default;
      if(typeof fn!=='function') throw new Error('removeBackground tidak ditemukan');
-     return fn(blob,{model:PO.hq?'isnet_fp16':'isnet_quint8',output:{format:'image/png'},progress:function(key,cur,tot){
+     return fn(blob,{model:PO.hq?'isnet_fp16':'isnet_quint8',output:{format:'image/png'},proxyToWorker:true,progress:function(key,cur,tot){
       if(String(key).indexOf('fetch')===0&&tot){ PO.busy='Mengunduh model '+Math.round(cur/tot*100)+'%'; sync(); }
-      else if(String(key).indexOf('compute')===0){ PO.busy='Memisahkan objek...'; sync(); }
+      else if(String(key).indexOf('compute')===0){ PO.busy='Memisahkan objek... (bisa 1-2 menit)'; sync(); }
      }});
     });
-   }).then(function(res){ return createImageBitmap(res); }).then(cleanEdges).then(function(cut){
-    if(PO.photo===photo) PO.cut=cut;
-   }).catch(function(err){ console.error('[Poster] hapus background gagal',err); PO.err='Hapus background gagal: '+((err&&err.message)||err)+'. Cek koneksi internet lalu coba lagi.'; }).then(function(){ PO.busy=''; sync(); draw(); });
+   }).then(function(res){ if(my!==PO.bt) throw new Error('dibatalkan'); return createImageBitmap(res); }).then(cleanEdges).then(function(cut){
+    if(my!==PO.bt||PO.photo!==photo) return;
+    if(cut.width===photo.width) { PO.cut=cut; return; }
+    var c2=document.createElement('canvas'); c2.width=photo.width; c2.height=photo.height;
+    var x2=c2.getContext('2d'); x2.imageSmoothingQuality='high'; x2.drawImage(cut,0,0,c2.width,c2.height);
+    return createImageBitmap(c2).then(function(b){ if(my===PO.bt&&PO.photo===photo) PO.cut=b; });
+   }).catch(function(err){ console.error('[Poster] hapus background gagal',err); if(my===PO.bt) PO.err='Hapus background gagal: '+((err&&err.message)||err)+'. Cek koneksi internet lalu coba lagi.'; }).then(function(){ clearTimeout(tm); if(my===PO.bt){ PO.busy=''; sync(); draw(); } });
   }
   function prep(file){
    return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){
