@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffe500">
 <title>Kalzy Tools — Downloader Lengkap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bk:#000;--wh:#fff;--yl:#ffe500;--pk:#ff3d8b;--bl:#2f6bff;--gr:#22e07a;--rd:#ff3b30;--or:#ff8a00;--bg:#f2efe6}
 *{box-sizing:border-box}
@@ -313,7 +313,7 @@ input.cb{flex:none;padding:0;width:18px;height:18px}input.rg{padding:0;width:100
 .mu-mini small{font-size:11px;font-weight:700}
 .mu-mini button,.mu-ct button,.mu-ft button{background:var(--wh);border:3px solid var(--bk);color:var(--bk);font:700 11px 'Space Mono',monospace;text-transform:uppercase;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:3px 3px 0 var(--bk)}
 .lk svg{fill:none}.lk.on svg{fill:var(--rd)}
-.mu-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 4px}
+.mu-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 4px}
 .mu-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--wh);border:3px solid var(--bk);padding:7px 2px;font:700 11px 'Space Mono',monospace;color:var(--bk);box-shadow:3px 3px 0 var(--bk)}
 .mu-nav button svg{font-size:21px}.mu-nav button.on{background:var(--pk);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--bk)}
 .mu-me{text-align:center;background:var(--wh);border:4px solid var(--bk);box-shadow:7px 7px 0 var(--bk);padding:18px;margin-top:6px}
@@ -340,6 +340,31 @@ input.cb{flex:none;padding:0;width:18px;height:18px}input.rg{padding:0;width:100
 .ico.pl::before{content:"";position:absolute;left:3px;top:0;border-left:14px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent}
 .ico.pl.on::before{width:4px;height:18px;border-top:0;border-bottom:0;border-left:5px solid currentColor;border-right:5px solid currentColor;left:2px}
 .nx{position:relative;display:inline-block;width:20px;height:18px}.nx::before{content:"";position:absolute;left:0;top:0;border-left:14px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent}.nx::after{content:"";position:absolute;right:0;top:0;width:4px;height:18px;background:currentColor}.nx.pv{transform:scaleX(-1)}
+
+/* ===== MUSIC PLAYER: poster ===== */
+.mu-nav button{font-size:10px;padding:7px 0}
+.po-in b{display:block;font:400 22px 'Archivo Black',sans-serif;text-transform:uppercase}
+.po-in small{display:block;font-weight:700;font-size:12px;margin-top:4px;opacity:.75}
+.po-cv{display:flex;justify-content:center;margin:14px 0 4px}
+.po-cv canvas{max-width:100%;max-height:62vh;width:auto;height:auto;border:4px solid var(--bk);box-shadow:7px 7px 0 var(--bk);background:#111;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.po-s{background:var(--wh);border:4px solid var(--bk);box-shadow:6px 6px 0 var(--bk);padding:14px;margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.po-s h4{margin:0;font:400 16px 'Archivo Black',sans-serif;text-transform:uppercase}
+.po-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.po-r>span{font:700 11px 'Space Mono',monospace;text-transform:uppercase;min-width:86px}
+.po-sl{display:flex;align-items:center;gap:10px;font:700 11px 'Space Mono',monospace;text-transform:uppercase}
+.po-sl span{width:96px;flex:none}
+.po-sl input{flex:1;min-width:0;accent-color:var(--pk);height:28px;padding:0}
+.po-hint{font-size:11px;font-weight:700;opacity:.7;margin:0}
+.po-ck{display:flex;align-items:center;gap:8px;font:700 11px 'Space Mono',monospace}
+.po-ck input{width:18px;height:18px;accent-color:var(--pk);flex:none}
+.po-q{margin-top:0!important;font-size:14px!important;padding:10px!important}
+.po-res{max-height:300px;overflow-y:auto;padding:2px 2px 0}
+.po-res:empty{display:none}
+.po-cs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.po-cs::-webkit-scrollbar{display:none}
+.po-file{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer}
+.po-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;width:100%;height:100%}
+.po .chip{cursor:pointer}
 </style>
 <style>
 .gg{display:grid;gap:2px;margin:auto;max-width:340px}.gg button,.gg div{border:2px solid #000;background:#fff;padding:0;font-size:18px;aspect-ratio:1}
@@ -680,7 +705,7 @@ Warna tema<div class="psw" id="psw"></div>
     <button data-p="extra"><svg class="i"><use href="#crown"/></svg>Extra Tools</button>
     <button data-p="game"><svg class="i"><use href="#controller"/></svg>Game</button>
     <button data-p="ai"><svg class="i"><use href="#robot"/></svg>Fiverun AI</button>
-    <button data-p="music"><svg class="i"><use href="#note"/></svg>Musik</button>
+    <button data-p="music"><svg class="i"><use href="#note"/></svg>Music Player</button>
   </nav>
   <button class="bgt" type="button" aria-pressed="true"><span class="spk"><i></i><b></b></span><span class="bgl">Musik latar: ON</span></button>
   <button class="rdbtn" id="rdopen" type="button"><svg class="i"><use href="#crown"/></svg>Redeem</button>
@@ -777,7 +802,7 @@ Warna tema<div class="psw" id="psw"></div>
     <div class="mu-body" id="muBody"></div>
     <div class="mu-dock">
       <div class="mu-mini" id="muMini" data-a="open"><img id="muMi" alt=""><div><b id="muMt"></b><small id="muMa"></small></div><button type="button" class="lk" data-a="likeNow"><svg class="i" viewBox="0 0 24 24"><path d="M12 21L3 12a5 5 0 0 1 9-5 5 5 0 0 1 9 5z"/></svg></button><button type="button" data-a="pp"><span class="ico pl" id="muMp"></span></button><button type="button" data-a="next"><span class="nx"></span></button></div>
-      <nav class="mu-nav" id="muNav"><button type="button" data-a="tab" data-t="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>Beranda</button><button type="button" data-a="tab" data-t="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>Cari</button><button type="button" data-a="tab" data-t="lib"><svg class="i" viewBox="0 0 24 24"><path d="M14 3v11a4 4 0 1 1-4-4h4M14 3c0 3 2 5 5 5"/></svg>Pustaka</button><button type="button" data-a="tab" data-t="me"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Kamu</button></nav>
+      <nav class="mu-nav" id="muNav"><button type="button" data-a="tab" data-t="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>Beranda</button><button type="button" data-a="tab" data-t="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>Cari</button><button type="button" data-a="tab" data-t="lib"><svg class="i" viewBox="0 0 24 24"><path d="M14 3v11a4 4 0 1 1-4-4h4M14 3c0 3 2 5 5 5"/></svg>Pustaka</button><button type="button" data-a="tab" data-t="poster"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>Poster</button><button type="button" data-a="tab" data-t="me"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Kamu</button></nav>
     </div>
     <div class="mu-np" id="muNp">
       <div class="mu-nh"><button class="gbtn" data-a="close" type="button">Tutup</button><span>Sedang diputar</span><button class="gbtn" data-a="q" type="button">Antrean</button></div>
@@ -2412,11 +2437,14 @@ showLogin();
    +'<button class="bgt" type="button" style="width:100%"><span class="spk"><i></i><b></b></span><span class="bgl"></span></button>';
  }
  function render(){
-  var T={home:greet(),search:'Cari',lib:'Pustaka',me:'Kamu'};
+  var T={home:greet(),search:'Cari',lib:'Pustaka',poster:'Poster',me:'Kamu'};
   $('muGreet').textContent=T[tab];
   document.querySelectorAll('#muNav button').forEach(function(b){ b.classList.toggle('on',b.dataset.t===tab); });
   var sc=$('muBody').scrollTop;
+  if(tab==='poster'){ POSTER.mount($('muBody')); }
+  else{
   $('muBody').innerHTML=(location.protocol==='file:'?'<div class="mu-bn">File dibuka langsung (file://): YouTube bakal nolak (error 153). Upload ke hosting dan buka lewat link https.</div>':'')+{home:vHome,search:vSearch,lib:vLib,me:vMe}[tab]();
+  }
   $('muBody').scrollTop=sc;
   if(tab==='me'){ if(typeof paintAv==='function') paintAv($('muAv')); if(window.ktBgmUi) window.ktBgmUi(); }
   hl(); ui();
@@ -2533,6 +2561,477 @@ showLogin();
  $('p-music').addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.id==='ymq'){ search(e.target.value); } });
  $('muMenu').onclick=function(){ if(typeof openSidebar==='function') openSidebar(); };
  var mt=document.querySelector('#navlist [data-p="music"]'); if(mt) mt.addEventListener('click',function(){ setTimeout(loadAPI,0); render(); });
+ /* ---- POSTER: kartu musik 3D di atas foto, tanpa watermark ---- */
+ var POSTER=(function(){
+  var CW=600, CH=960, FONT='"Plus Jakarta Sans","Manrope",sans-serif';
+  var SZ={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080]};
+  var LAY={
+   1:[[.27,.4,.44,-4,24]],
+   2:[[.22,.45,.37,-3,24],[.78,.45,.37,3,-24]],
+   3:[[.22,.27,.34,-3,24],[.78,.27,.34,3,-24],[.22,.71,.34,3,24]],
+   4:[[.22,.27,.34,-3,24],[.78,.27,.34,3,-24],[.22,.71,.34,3,24],[.78,.71,.34,-3,-24]]
+  };
+  var THEMES=[['dark','Gelap'],['cover','Warna cover'],['glass','Abu']];
+  function lay(n,i,r){
+   var a=LAY[n][i], o={x:a[0],y:a[1],size:a[2],rotate:a[3],tiltY:a[4],tiltX:0};
+   if(r==='9:16'||n<3){ if(r==='1:1') o.size*=.85; return o; }
+   o.size*=(r==='4:5'?.82:.66); o.y=a[1]<.5?.26:.73; return o;
+  }
+  var uid=0;
+  var PO={photo:null,cut:null,zoom:1,shift:0,ratio:'9:16',n:4,sel:0,sparkle:true,hq:false,busy:'',
+   cards:[0,1,2,3].map(function(i){ var c=lay(4,i,'9:16'); c.id=i; c.song=null; c.progress=[.42,.63,.55,.37][i]; c.theme='dark'; c.front=false; c.layer=i; return c; }),
+   tex:[],tc:{},tk:0,pl:{},sp:{},res:[],st:'',sq:0,rt:0,drag:null,raf:0,root:null,cv:null,imgs:{}};
+
+  /* ---- perspektif: kartu dipotong jadi segitiga kecil lalu dipetakan ---- */
+  function proj(w,h,c,tx,ty,rz){
+   var f=Math.max(w,h)*1.9, r=Math.PI/180, sx=Math.sin(tx*r), cx=Math.cos(tx*r), sy=Math.sin(ty*r), cy=Math.cos(ty*r), sz=Math.sin(rz*r), cz=Math.cos(rz*r);
+   return function(u,v){
+    var x=(u-.5)*w, y=(v-.5)*h, x1=x*cy, z1=x*sy, y2=y*cx-z1*sx, z2=y*sx+z1*cx, k=f/(f+z2), px=x1*k, py=y2*k;
+    return [c[0]+px*cz-py*sz, c[1]+px*sz+py*cz];
+   };
+  }
+  function outl(p,w,h,rad){
+   var ru=rad/w, rv=rad/h, pts=[], cs=[[1-ru,rv,-90],[1-ru,1-rv,0],[ru,1-rv,90],[ru,rv,180]];
+   cs.forEach(function(c){ for(var s=0;s<=6;s++){ var a=(c[2]+s*15)*Math.PI/180; pts.push(p(c[0]+Math.cos(a)*ru,c[1]+Math.sin(a)*rv)); } });
+   return pts;
+  }
+  function trace(ctx,pts,dx,dy){
+   dx=dx||0; dy=dy||0; ctx.beginPath();
+   pts.forEach(function(p,i){ if(i) ctx.lineTo(p[0]+dx,p[1]+dy); else ctx.moveTo(p[0]+dx,p[1]+dy); });
+   ctx.closePath();
+  }
+  function inPoly(pt,poly){
+   var x=pt[0], y=pt[1], ins=false;
+   for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi) ins=!ins;
+   }
+   return ins;
+  }
+  function tri(ctx,img,s,d){
+   var u0=s[0][0],v0=s[0][1],u1=s[1][0],v1=s[1][1],u2=s[2][0],v2=s[2][1];
+   var x0=d[0][0],y0=d[0][1],x1=d[1][0],y1=d[1][1],x2=d[2][0],y2=d[2][1];
+   var det=(u1-u0)*(v2-v0)-(u2-u0)*(v1-v0); if(!det) return;
+   var a=((x1-x0)*(v2-v0)-(x2-x0)*(v1-v0))/det, c=((x2-x0)*(u1-u0)-(x1-x0)*(u2-u0))/det;
+   var b=((y1-y0)*(v2-v0)-(y2-y0)*(v1-v0))/det, e=((y2-y0)*(u1-u0)-(y1-y0)*(u2-u0))/det;
+   var mx=(x0+x1+x2)/3, my=(y0+y1+y2)/3;
+   var g=d.map(function(p){ var l=Math.hypot(p[0]-mx,p[1]-my)||1; return [p[0]+(p[0]-mx)/l*.8, p[1]+(p[1]-my)/l*.8]; });
+   ctx.save(); trace(ctx,g); ctx.clip();
+   ctx.transform(a,b,c,e,x0-a*u0-c*v0,y0-b*u0-e*v0);
+   ctx.drawImage(img,0,0); ctx.restore();
+  }
+  function warp(ctx,img,p){
+   var cols=10, rows=16, w=img.width, h=img.height;
+   function s(u,v){ return [u*w,v*h]; }
+   for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+    var u0=c/cols, u1=(c+1)/cols, v0=r/rows, v1=(r+1)/rows;
+    tri(ctx,img,[s(u0,v0),s(u1,v0),s(u0,v1)],[p(u0,v0),p(u1,v0),p(u0,v1)]);
+    tri(ctx,img,[s(u1,v0),s(u1,v1),s(u0,v1)],[p(u1,v0),p(u1,v1),p(u0,v1)]);
+   }
+  }
+
+  /* ---- data lagu ---- */
+  function meta(s){
+   var t=String(s.t||'').replace(/\s*[\(\[][^\)\]]*(official|video|audio|lyric|lirik|mv|clip|visualizer|hd|4k)[^\)\]]*[\)\]]/gi,'').replace(/\s*\|.*$/,'').trim();
+   var a=String(s.c||'').replace(/\s*-\s*topic$/i,'').replace(/vevo$/i,'').trim();
+   var m=t.match(/^(.{2,40}?)\s+[-\u2013]\s+(.+)$/);
+   if(m){ a=m[1]; t=m[2]; }
+   return {title:t||s.t||'', artist:a||s.c||''};
+  }
+  function loadImg(src){
+   return new Promise(function(ok){ var i=new Image(); i.crossOrigin='anonymous'; i.onload=function(){ ok(i); }; i.onerror=function(){ ok(null); }; i.src=src; });
+  }
+  /* gambar lewat CORS agar kanvas boleh diunduh; maxres dulu, lalu hq, lalu proxy */
+  function cover(s){
+   var id=s.id; if(PO.imgs[id]) return PO.imgs[id];
+   PO.imgs[id]=loadImg('https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg').then(function(i){
+    return (i&&i.naturalWidth>=640)?i:loadImg('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg');
+   }).then(function(i){
+    return i||loadImg('https://wsrv.nl/?url='+encodeURIComponent('i.ytimg.com/vi/'+id+'/hqdefault.jpg'));
+   }).then(function(i){ if(!i) delete PO.imgs[id]; return i; });
+   return PO.imgs[id];
+  }
+
+  /* ---- kartu datar ---- */
+  function ft(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2); }
+  function fitT(ctx,t,mw){
+   if(ctx.measureText(t).width<=mw) return t;
+   var ch=Array.from(t);
+   while(ch.length>1&&ctx.measureText(ch.join('')+'\u2026').width>mw) ch.pop();
+   return ch.join('').replace(/\s+$/,'')+'\u2026';
+  }
+  function coverColor(img){
+   var sm=document.createElement('canvas'); sm.width=sm.height=8;
+   var c=sm.getContext('2d',{willReadFrequently:true}); c.drawImage(img,0,0,8,8);
+   var d=c.getImageData(0,0,8,8).data, sum=[0,0,0];
+   for(var i=0;i<d.length;i+=4){ sum[0]+=d[i]; sum[1]+=d[i+1]; sum[2]+=d[i+2]; }
+   var m=sum.map(function(v){ return Math.round(v/64*.45); });
+   return 'rgb('+m[0]+', '+m[1]+', '+m[2]+')';
+  }
+  function square(ctx,img,x,y,size){
+   var w=img.naturalWidth, h=img.naturalHeight, top=0;
+   if(Math.abs(w/h-4/3)<.02){ top=(h-w*9/16)/2; h=w*9/16; }
+   var side=Math.min(w,h);
+   ctx.drawImage(img,(w-side)/2,top+(h-side)/2,side,side,x,y,size,size);
+  }
+  function triangle(ctx,x,y,w,h){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w,y-h/2); ctx.lineTo(x+w,y+h/2); ctx.closePath(); ctx.fill(); }
+  function speaker(ctx,x,y,waves){
+   ctx.beginPath(); ctx.moveTo(x,y-6); ctx.lineTo(x+8,y-6); ctx.lineTo(x+18,y-15); ctx.lineTo(x+18,y+15); ctx.lineTo(x+8,y+6); ctx.lineTo(x,y+6); ctx.closePath(); ctx.fill();
+   ctx.lineWidth=3;
+   for(var i=1;i<=waves;i++){ ctx.beginPath(); ctx.arc(x+18,y,i*9,-.8,.8); ctx.stroke(); }
+  }
+  function bar(ctx,x,y,w,f){
+   ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.roundRect(x,y-4,w,8,4); ctx.fill();
+   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(x,y-4,w*f,8,4); ctx.fill();
+  }
+  function drawCard(card,cv){
+   var c=document.createElement('canvas'); c.width=CW; c.height=CH;
+   var ctx=c.getContext('2d'), m=card.song?meta(card.song):null, dur=210;
+   ctx.beginPath(); ctx.roundRect(0,0,CW,CH,56);
+   ctx.fillStyle=card.theme==='glass'?'#8d8f94':(card.theme==='cover'&&cv?coverColor(cv):'#242427'); ctx.fill();
+   var sh=ctx.createLinearGradient(0,0,CW,CH);
+   sh.addColorStop(0,'rgba(255,255,255,0.12)'); sh.addColorStop(.5,'rgba(255,255,255,0)'); sh.addColorStop(1,'rgba(0,0,0,0.2)');
+   ctx.fillStyle=sh; ctx.fill();
+   ctx.save(); ctx.beginPath(); ctx.roundRect(36,36,528,528,36); ctx.clip();
+   if(cv) square(ctx,cv,36,36,528);
+   else { ctx.fillStyle='rgba(255,255,255,0.08)'; ctx.fillRect(36,36,528,528); ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='600 34px '+FONT; ctx.textAlign='center'; ctx.fillText('Pilih lagu',CW/2,312); }
+   ctx.restore();
+   ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+   /* tanpa merek / watermark di kartu */
+   ctx.fillStyle='#fff'; ctx.font='800 46px '+FONT; ctx.fillText(fitT(ctx,(m&&m.title)||'Judul lagu',440),36,640);
+   ctx.fillStyle='rgba(255,255,255,0.72)'; ctx.font='600 32px '+FONT; ctx.fillText(fitT(ctx,(m&&m.artist)||'Nama artis',440),36,688);
+   ctx.strokeStyle='#fff'; ctx.lineWidth=4.5; ctx.lineJoin='round'; ctx.lineCap='round';
+   ctx.beginPath(); ctx.moveTo(540,662); ctx.bezierCurveTo(500,638,512,610,527,616); ctx.bezierCurveTo(535,618,540,626,540,630); ctx.bezierCurveTo(540,626,545,618,553,616); ctx.bezierCurveTo(568,610,580,638,540,662); ctx.stroke();
+   bar(ctx,36,760,528,card.progress);
+   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(36+528*card.progress,760,14,0,Math.PI*2); ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.font='600 24px '+FONT;
+   ctx.fillText(ft(dur*card.progress),36,802);
+   ctx.textAlign='right'; ctx.fillText('-'+ft(dur*(1-card.progress)),564,802);
+   ctx.fillStyle='#fff';
+   triangle(ctx,140,848,34,40); triangle(ctx,172,848,34,40);
+   ctx.beginPath(); ctx.roundRect(279,825,15,46,4); ctx.roundRect(306,825,15,46,4); ctx.fill();
+   triangle(ctx,460,848,-34,40); triangle(ctx,428,848,-34,40);
+   ctx.fillStyle='rgba(255,255,255,0.75)'; ctx.strokeStyle='rgba(255,255,255,0.75)';
+   speaker(ctx,36,914,1); bar(ctx,86,914,420,.6);
+   ctx.fillStyle='rgba(255,255,255,0.75)'; speaker(ctx,526,914,2);
+   ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect(1.5,1.5,CW-3,CH-3,55); ctx.stroke();
+   c._id=++uid; return c;
+  }
+
+  /* ---- adegan poster ---- */
+  function shape(c,W,H){
+   var cw=c.size*W, ch=cw*CH/CW, p=proj(cw,ch,[c.x*W,c.y*H],c.tiltX,c.tiltY,c.rotate);
+   return {p:p, o:outl(p,cw,ch,56/CW*cw), cw:cw};
+  }
+  function order(a){ return a.slice().sort(function(x,y){ return (+x.front)-(+y.front)||x.layer-y.layer; }); }
+  function star(ctx,p,size){
+   var x=p[0], y=p[1]; ctx.save(); ctx.fillStyle='#fff'; ctx.shadowColor='rgba(255,255,255,0.95)'; ctx.shadowBlur=size*.6;
+   ctx.beginPath(); ctx.moveTo(x,y-size); ctx.quadraticCurveTo(x,y,x+size,y); ctx.quadraticCurveTo(x,y,x,y+size); ctx.quadraticCurveTo(x,y,x-size,y); ctx.quadraticCurveTo(x,y,x,y-size); ctx.fill(); ctx.restore();
+  }
+  function cardLayer(ctx,card,tex,W,H){
+   var sh=shape(card,W,H), scale=ctx.getTransform().a, depth=sh.cw*.022*(card.tiltY>=0?1:-1);
+   ctx.save(); ctx.shadowColor='rgba(0,0,0,0.45)'; ctx.shadowBlur=sh.cw*.1*scale; ctx.shadowOffsetY=sh.cw*.05*scale;
+   trace(ctx,sh.o,depth,Math.abs(depth)*.3); ctx.fillStyle=card.theme==='glass'?'#6d6f74':'#46474c'; ctx.fill(); ctx.restore();
+   ctx.save(); ctx.globalAlpha=card.theme==='glass'?.93:1; warp(ctx,tex,sh.p); ctx.restore();
+   if(PO.sparkle){ star(ctx,sh.p(.97,.02),sh.cw*.11); star(ctx,sh.p(1.05,.11),sh.cw*.045); }
+  }
+  /* kartu jadi sprite sekali, lalu hanya disalin saat digeser */
+  function sprite(card,tex,W,H,os){
+   var key=[W,H,card.size,card.tiltX,card.tiltY,card.rotate,card.theme,PO.sparkle,tex._id].join(), id=card.id+'@'+os, k=PO.sp[id];
+   if(k&&k.key===key) return k;
+   var c0=Object.assign({},card,{x:0,y:0}), sh=shape(c0,W,H), m=sh.cw*.25;
+   var xs=sh.o.map(function(p){return p[0];}), ys=sh.o.map(function(p){return p[1];});
+   var left=Math.floor(Math.min.apply(null,xs)-m), tp=Math.floor(Math.min.apply(null,ys)-m);
+   var cv=k?k.canvas:document.createElement('canvas');
+   cv.width=Math.ceil((Math.max.apply(null,xs)+m-left)*os); cv.height=Math.ceil((Math.max.apply(null,ys)+m-tp)*os);
+   var ctx=cv.getContext('2d'); ctx.setTransform(os,0,0,os,-left*os,-tp*os); ctx.imageSmoothingQuality='high';
+   cardLayer(ctx,c0,tex,W,H);
+   return (PO.sp[id]={key:key,canvas:cv,left:left,top:tp});
+  }
+  function pLayer(img,kind,W,H,os){
+   var key=[W,H,PO.zoom,PO.shift,os].join(), id=kind+'@'+os, l=PO.pl[id];
+   if(!l||l.img!==img||l.key!==key){
+    var cv=l?l.canvas:document.createElement('canvas'); cv.width=Math.round(W*os); cv.height=Math.round(H*os);
+    var ctx=cv.getContext('2d'); ctx.setTransform(os,0,0,os,0,0); ctx.imageSmoothingQuality='high';
+    var s=Math.max(W/img.width,H/img.height)*PO.zoom, w=img.width*s, h=img.height*s;
+    ctx.drawImage(img,(W-w)/2,(H-h)/2+PO.shift*(h-H)/2,w,h);
+    l=PO.pl[id]={img:img,key:key,canvas:cv};
+   }
+   return l.canvas;
+  }
+  function rend(cv,os,drag){
+   var S=SZ[PO.ratio], W=S[0], H=S[1], w=Math.round(W*os), h=Math.round(H*os);
+   if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
+   var ctx=cv.getContext('2d'); ctx.setTransform(os,0,0,os,0,0); ctx.imageSmoothingQuality='high'; ctx.clearRect(0,0,W,H);
+   if(PO.photo) ctx.drawImage(pLayer(PO.photo,'p',W,H,os),0,0,W,H);
+   else { var g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#1b2c4d'); g.addColorStop(1,'#070a12'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+   var cards=PO.cards.slice(0,PO.n).map(function(c){ return drag&&drag.id===c.id?Object.assign({},c,{x:drag.x,y:drag.y}):c; });
+   function layer(front){
+    order(cards).filter(function(c){ return c.front===front; }).forEach(function(c){
+     var sp=sprite(c,PO.tex[c.id],W,H,os);
+     ctx.drawImage(sp.canvas,c.x*W+sp.left,c.y*H+sp.top,sp.canvas.width/os,sp.canvas.height/os);
+    });
+   }
+   layer(false);
+   if(PO.cut) ctx.drawImage(pLayer(PO.cut,'c',W,H,os),0,0,W,H);
+   layer(true);
+   /* sengaja tanpa watermark / logo */
+  }
+  function draw(){
+   if(PO.raf) return;
+   PO.raf=requestAnimationFrame(function(){
+    PO.raf=0;
+    if(!PO.cv||!PO.cv.isConnected||PO.tex.length<PO.n) return;
+    var S=SZ[PO.ratio]; PO.cv.style.aspectRatio=S[0]+' / '+S[1];
+    rend(PO.cv,.6,PO.drag);
+   });
+  }
+  function buildTex(){
+   var my=++PO.tk, cards=PO.cards.slice(0,PO.n);
+   var fonts=['600 30px "Plus Jakarta Sans"','800 46px "Plus Jakarta Sans"'].map(function(f){ return document.fonts?document.fonts.load(f).catch(function(){ return []; }):Promise.resolve(); });
+   return Promise.all(fonts).then(function(){
+    return Promise.all(cards.map(function(c){
+     var k=[c.id,c.song&&c.song.id,c.progress,c.theme].join(':'), hit=PO.tc[k];
+     if(hit) return hit;
+     return (c.song?cover(c.song):Promise.resolve(null)).then(function(cv){
+      var t=drawCard(c,cv);
+      if(cv||!c.song){ if(Object.keys(PO.tc).length>60) PO.tc={}; PO.tc[k]=t; }
+      return t;
+     });
+    }));
+   }).then(function(tex){ if(my!==PO.tk) return; PO.tex=tex; draw(); });
+  }
+
+  /* ---- hapus background (di browser, model diunduh sekali lalu di-cache) ---- */
+  function specks(img,minShare){
+   var d=img.data, w=img.width, lab=new Int32Array(w*img.height), sizes=[0], st=[];
+   for(var s=0;s<lab.length;s++){
+    if(lab[s]||!d[s*4+3]) continue;
+    var l=sizes.length, n=0; lab[s]=l; st.push(s);
+    while(st.length){
+     var p=st.pop(); n++; var x=p%w, nb=[x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w];
+     for(var k=0;k<4;k++){ var q2=nb[k]; if(q2<0||q2>=lab.length||lab[q2]||!d[q2*4+3]) continue; lab[q2]=l; st.push(q2); }
+    }
+    sizes.push(n);
+   }
+   var big=0; for(var i=0;i<sizes.length;i++) if(sizes[i]>big) big=sizes[i];
+   for(var p2=0;p2<lab.length;p2++) if(lab[p2]&&sizes[lab[p2]]<big*minShare) d[p2*4+3]=0;
+  }
+  function cleanEdges(bm){
+   var cv=document.createElement('canvas'); cv.width=bm.width; cv.height=bm.height;
+   var ctx=cv.getContext('2d',{willReadFrequently:true}); ctx.drawImage(bm,0,0); bm.close();
+   var im=ctx.getImageData(0,0,cv.width,cv.height);
+   for(var i=3;i<im.data.length;i+=4){ var t=Math.min(1,Math.max(0,(im.data[i]-80)/140)); im.data[i]=Math.round(t*t*(3-2*t)*255); }
+   specks(im,.03); ctx.putImageData(im,0,0);
+   return createImageBitmap(cv);
+  }
+  function removeBg(){
+   var photo=PO.photo; if(!photo||PO.busy) return;
+   var cv=document.createElement('canvas'); cv.width=photo.width; cv.height=photo.height; cv.getContext('2d').drawImage(photo,0,0);
+   PO.busy='Menyiapkan...'; sync();
+   new Promise(function(ok,no){ cv.toBlob(function(b){ b?ok(b):no(new Error('Foto gagal dibaca')); },'image/png'); }).then(function(blob){
+    return import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm').then(function(mod){
+     var fn=mod.removeBackground||(mod.default&&mod.default.removeBackground)||mod.default;
+     return fn(blob,{model:PO.hq?'isnet_fp16':'isnet_quint8',output:{format:'image/png'},progress:function(key,cur,tot){
+      if(String(key).indexOf('fetch')===0&&tot){ PO.busy='Mengunduh model '+Math.round(cur/tot*100)+'%'; sync(); }
+      else if(String(key).indexOf('compute')===0){ PO.busy='Memisahkan objek...'; sync(); }
+     }});
+    });
+   }).then(function(res){ return createImageBitmap(res); }).then(cleanEdges).then(function(cut){
+    if(PO.photo===photo) PO.cut=cut;
+   }).catch(function(err){ console.error('[Poster] hapus background gagal',err); toast('Hapus background gagal. Cek koneksi lalu coba lagi.'); }).then(function(){ PO.busy=''; sync(); draw(); });
+  }
+  function prep(file){
+   return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){
+    return new Promise(function(ok,no){ var u=URL.createObjectURL(file), i=new Image(); i.onload=function(){ createImageBitmap(i).then(ok,no); URL.revokeObjectURL(u); }; i.onerror=function(){ no(new Error('x')); }; i.src=u; });
+   }).then(function(o){
+    var s=1600/Math.max(o.width,o.height); if(s>=1) return o;
+    return createImageBitmap(o,{resizeWidth:Math.round(o.width*s),resizeHeight:Math.round(o.height*s),resizeQuality:'high'}).then(function(r){ o.close(); return r; });
+   });
+  }
+
+  /* ---- cari lagu ---- */
+  function songSearch(t){
+   t=t.trim(); var my=++PO.sq;
+   if(t.length<2){ PO.res=[]; PO.st=''; resList(); return; }
+   if(!hasKey()){ PO.res=[]; PO.st='Isi API key YouTube dulu di tab Cari, atau pilih dari Diputar / Disukai / Riwayat.'; resList(); return; }
+   PO.st='Mencari...'; resList();
+   fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&videoEmbeddable=true&maxResults=10&q='+encodeURIComponent(t)+'&key='+encodeURIComponent(YT_KEY)).then(function(r){ return r.json(); }).then(function(d){
+    if(my!==PO.sq) return;
+    if(d.error){ PO.res=[]; PO.st='Error API: '+d.error.message; resList(); return; }
+    PO.res=(d.items||[]).map(function(x){ return {id:x.id.videoId,t:dec(x.snippet.title),c:dec(x.snippet.channelTitle),th:thumb(x.snippet)}; });
+    PO.st=PO.res.length?'':'Lagu tidak ditemukan'; resList();
+   }).catch(function(){ if(my===PO.sq){ PO.st='Pencarian gagal, coba lagi'; resList(); } });
+  }
+  function resList(){
+   var el=PO.root&&PO.root.querySelector('#poRes'); if(!el) return;
+   el.innerHTML=(PO.st?'<p class="po-hint">'+esc(PO.st)+'</p>':'')+PO.res.map(function(s,i){
+    return '<div class="mu-r" data-po="pick" data-i="'+i+'"><img src="'+esc(s.th)+'" alt=""><div><b>'+esc(meta(s).title)+'</b><small>'+esc(meta(s).artist)+'</small></div></div>';
+   }).join('');
+  }
+  function setSong(s){
+   PO.cards[PO.sel].song=s; PO.res=[]; PO.st='';
+   var i=PO.root.querySelector('#poQ'); if(i) i.value='';
+   resList(); buildTex(); sync();
+  }
+
+  /* ---- kontrol ---- */
+  function neigh(cards,card,dir){
+   return cards.filter(function(c){ return c.front===card.front&&(c.layer-card.layer)*dir>0; }).sort(function(a,b){ return (a.layer-b.layer)*dir; })[0];
+  }
+  function setLayout(n,r){
+   PO.n=n; PO.ratio=r; PO.sel=Math.min(PO.sel,n-1);
+   PO.cards.forEach(function(c){ if(c.id<n) Object.assign(c,lay(n,c.id,r)); });
+   buildTex(); sync();
+  }
+  function slider(k,label,min,max,step){
+   return '<label class="po-sl"><span>'+label+'</span><input type="range" data-sl="'+k+'" min="'+min+'" max="'+max+'" step="'+(step||1)+'"></label>';
+  }
+  function chipRow(act,items){
+   return items.map(function(it){ return '<button class="chip" type="button" data-po="'+act+'" data-v="'+it[0]+'">'+it[1]+'</button>'; }).join('');
+  }
+  function build(){
+   var r=document.createElement('div'); r.className='po';
+   r.innerHTML=
+    '<div class="po-in"><b>Poster lagu</b><small>Geser kartu langsung di gambar. Hasil unduhan tanpa watermark.</small></div>'
+   +'<div class="po-cv"><canvas id="poCv" aria-label="Pratinjau poster"></canvas></div>'
+   +'<div class="po-s"><h4>1. Foto</h4>'
+   +'<div class="po-r"><label class="gbtn po-file"><span id="poFl">Pilih foto</span><input type="file" id="poFile" accept="image/*"></label><button class="gbtn" type="button" id="poBg" data-po="bg">Hapus background</button></div>'
+   +'<label class="po-ck" id="poHq"><input type="checkbox" data-ck="hq">Hasil lebih halus (unduhan model lebih besar)</label>'
+   +'<p class="po-hint" id="poBgH">Hapus background supaya objek di foto tampil di depan kartu.</p>'
+   +'<div id="poPh">'+slider('zoom','Zoom foto',1,2,.01)+slider('shift','Posisi foto',-1,1,.01)+'</div></div>'
+   +'<div class="po-s"><h4>2. Kartu</h4>'
+   +'<div class="po-r"><span>Jumlah</span>'+chipRow('count',[[1,'1'],[2,'2'],[3,'3'],[4,'4']])+'</div>'
+   +'<div class="po-cs" id="poCs"></div>'
+   +'<input class="li po-q" id="poQ" type="search" placeholder="Cari lagu atau artis" autocomplete="off">'
+   +'<div class="po-r">'+chipRow('src',[['cur','Diputar'],['liked','Disukai'],['hist','Riwayat']])+'</div>'
+   +'<div class="po-res" id="poRes"></div>'
+   +'<div class="po-r"><button class="gbtn" type="button" id="poPlay" data-po="play">Putar lagu kartu ini</button></div>'
+   +'<div class="po-r"><span>Posisi</span>'+chipRow('front',[[1,'Depan'],[0,'Belakang']])+'</div>'
+   +'<div class="po-r"><span>Tumpukan</span><button class="gbtn" type="button" id="poUp" data-po="up">Naik</button><button class="gbtn" type="button" id="poDn" data-po="down">Turun</button></div>'
+   +'<p class="po-hint" id="poFrH">Depan atau belakang objek baru kelihatan setelah background foto dihapus.</p>'
+   +slider('size','Ukuran',.18,.7,.01)+slider('tiltY','Miring samping',-45,45)+slider('tiltX','Miring atas',-35,35)+slider('rotate','Putar',-30,30)+slider('progress','Menit lagu',0,1,.01)
+   +'<div class="po-r">'+chipRow('theme',THEMES)+'</div>'
+   +'<div class="po-r"><button class="gbtn" type="button" data-po="reset">Reset posisi</button></div></div>'
+   +'<div class="po-s"><h4>3. Simpan</h4>'
+   +'<div class="po-r">'+chipRow('ratio',[['9:16','9:16'],['4:5','4:5'],['1:1','1:1']])+'</div>'
+   +'<label class="po-ck"><input type="checkbox" data-ck="sparkle">Efek kilau</label>'
+   +'<div class="po-r"><button class="gbtn" type="button" data-po="save">Unduh PNG</button><button class="gbtn" type="button" data-po="share">Bagikan</button></div>'
+   +'<p class="po-hint">Poster disimpan sebagai PNG tanpa watermark atau logo apa pun.</p></div>';
+   PO.root=r; PO.cv=r.querySelector('#poCv');
+
+   r.addEventListener('click',function(e){
+    var t=e.target.closest('[data-po]'); if(!t||!r.contains(t)) return;
+    var a=t.dataset.po, v=t.dataset.v, c=PO.cards[PO.sel];
+    if(a==='count') setLayout(+v,PO.ratio);
+    else if(a==='ratio') setLayout(PO.n,v);
+    else if(a==='card'){ PO.sel=+v; PO.res=[]; PO.st=''; resList(); sync(); }
+    else if(a==='front'){ c.front=v==='1'; sync(); draw(); }
+    else if(a==='theme'){ c.theme=v; buildTex(); sync(); }
+    else if(a==='up'||a==='down'){ var o=neigh(PO.cards.slice(0,PO.n),c,a==='up'?1:-1); if(o){ var l=c.layer; c.layer=o.layer; o.layer=l; sync(); draw(); } }
+    else if(a==='reset'){ Object.assign(c,lay(PO.n,c.id,PO.ratio)); sync(); draw(); }
+    else if(a==='bg') removeBg();
+    else if(a==='src'){
+     var l2=v==='cur'?(cs()?[cs()]:[]):(v==='liked'?lib.liked:lib.hist);
+     PO.res=l2.slice(0,30); PO.st=PO.res.length?'':(v==='cur'?'Belum ada lagu yang diputar.':'Belum ada lagu di daftar ini.'); resList();
+    }
+    else if(a==='pick'){ var s=PO.res[+t.dataset.i]; if(s) setSong(s); }
+    else if(a==='play'){
+     if(!c.song) return;
+     var songs=PO.cards.slice(0,PO.n).filter(function(x){ return x.song; }).map(function(x){ return x.song; });
+     q=songs.slice(); errs=0; play(songs.indexOf(c.song));
+    }
+    else if(a==='save') exportPoster(false);
+    else if(a==='share') exportPoster(true);
+   });
+   r.addEventListener('input',function(e){
+    var t=e.target;
+    if(t.id==='poQ'){ clearTimeout(PO.rt); PO.rt=setTimeout(function(){ songSearch(t.value); },450); return; }
+    var k=t.dataset&&t.dataset.sl; if(!k) return;
+    var v=+t.value;
+    if(k==='zoom') PO.zoom=v; else if(k==='shift') PO.shift=v; else PO.cards[PO.sel][k]=v;
+    if(k==='progress'){ clearTimeout(PO.pt); PO.pt=setTimeout(buildTex,60); } else draw();
+   });
+   r.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.id==='poFile'){
+     var f=t.files&&t.files[0]; t.value=''; if(!f) return;
+     prep(f).then(function(bm){ PO.photo=bm; PO.cut=null; PO.zoom=1; PO.shift=0; sync(); draw(); }).catch(function(){ toast('Foto gagal dibuka. Coba file JPG atau PNG.'); });
+    } else if(t.dataset&&t.dataset.ck==='hq'){ PO.hq=t.checked; }
+    else if(t.dataset&&t.dataset.ck==='sparkle'){ PO.sparkle=t.checked; draw(); }
+   });
+
+   /* geser kartu langsung di gambar */
+   var cv=PO.cv;
+   function toPt(x,y){ var b=cv.getBoundingClientRect(), S=SZ[PO.ratio]; return [(x-b.left)/b.width*S[0],(y-b.top)/b.height*S[1]]; }
+   function cardAt(pt){
+    var S=SZ[PO.ratio], cs2=order(PO.cards.slice(0,PO.n)).reverse();
+    for(var i=0;i<cs2.length;i++) if(inPoly(pt,shape(cs2[i],S[0],S[1]).o)) return cs2[i];
+    return null;
+   }
+   cv.addEventListener('touchstart',function(e){ var t=e.touches[0]; if(t&&cardAt(toPt(t.clientX,t.clientY))) e.preventDefault(); },{passive:false});
+   cv.addEventListener('pointerdown',function(e){
+    var S=SZ[PO.ratio], pt=toPt(e.clientX,e.clientY), hit=cardAt(pt); if(!hit) return;
+    PO.sel=hit.id; PO.res=[]; PO.st=''; resList(); sync();
+    PO.drag={id:hit.id,dx:hit.x-pt[0]/S[0],dy:hit.y-pt[1]/S[1],x:hit.x,y:hit.y};
+    cv.setPointerCapture(e.pointerId);
+   });
+   cv.addEventListener('pointermove',function(e){
+    if(!PO.drag) return; var S=SZ[PO.ratio], p=toPt(e.clientX,e.clientY), cl=function(v){ return Math.min(1,Math.max(0,v)); };
+    PO.drag.x=cl(p[0]/S[0]+PO.drag.dx); PO.drag.y=cl(p[1]/S[1]+PO.drag.dy); draw();
+   });
+   var end=function(){ var d=PO.drag; PO.drag=null; if(d){ var c=PO.cards[d.id]; c.x=d.x; c.y=d.y; draw(); } };
+   cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+   return r;
+  }
+  function sync(){
+   var r=PO.root; if(!r) return; var c=PO.cards[PO.sel];
+   r.querySelectorAll('[data-po=count]').forEach(function(b){ b.classList.toggle('on',+b.dataset.v===PO.n); });
+   r.querySelectorAll('[data-po=ratio]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===PO.ratio); });
+   r.querySelectorAll('[data-po=front]').forEach(function(b){ b.classList.toggle('on',(b.dataset.v==='1')===c.front); });
+   r.querySelectorAll('[data-po=theme]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===c.theme); });
+   r.querySelector('#poCs').innerHTML=PO.cards.slice(0,PO.n).map(function(x){
+    return '<button class="chip'+(x.id===PO.sel?' on':'')+'" type="button" data-po="card" data-v="'+x.id+'">'+esc(x.song?meta(x.song).title.slice(0,22):'Kartu '+(x.id+1))+'</button>';
+   }).join('');
+   r.querySelectorAll('[data-sl]').forEach(function(i){ var k=i.dataset.sl; i.value=k==='zoom'?PO.zoom:k==='shift'?PO.shift:c[k]; });
+   r.querySelector('#poPh').style.display=PO.photo?'':'none';
+   r.querySelector('#poFl').textContent=PO.photo?'Ganti foto':'Pilih foto';
+   var bg=r.querySelector('#poBg'); bg.disabled=!PO.photo||!!PO.busy||!!PO.cut; bg.textContent=PO.busy||(PO.cut?'Background terhapus':'Hapus background');
+   r.querySelector('#poHq').style.display=(PO.photo&&!PO.cut)?'':'none';
+   r.querySelector('#poBgH').style.display=(PO.photo&&!PO.cut)?'':'none';
+   r.querySelector('#poFrH').style.display=PO.cut?'none':'';
+   r.querySelector('#poPlay').style.display=c.song?'':'none';
+   var up=r.querySelector('#poUp'), dn=r.querySelector('#poDn'), cs3=PO.cards.slice(0,PO.n);
+   up.disabled=!neigh(cs3,c,1); dn.disabled=!neigh(cs3,c,-1);
+   r.querySelector('[data-ck=sparkle]').checked=PO.sparkle; r.querySelector('[data-ck=hq]').checked=PO.hq;
+  }
+
+  /* ---- simpan ---- */
+  function exportPoster(share){
+   if(PO.tex.length<PO.n){ toast('Poster belum siap, tunggu sebentar.'); return; }
+   try{
+    var cv=document.createElement('canvas'); rend(cv,1,null);
+    cv.toBlob(function(b){
+     if(!b){ toast('Poster gagal disimpan. Coba sekali lagi.'); return; }
+     var f=new File([b],'music-player-poster.png',{type:'image/png'});
+     if(share&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; }
+     var u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
+     setTimeout(function(){ URL.revokeObjectURL(u); },1e4);
+    },'image/png');
+   }catch(err){ console.error('[Poster] simpan gagal',err); toast('Poster gagal disimpan. Cover lagu tidak bisa diambil, coba lagu lain.'); }
+  }
+
+  return {
+   mount:function(host){
+    if(!PO.root){ build(); sync(); buildTex(); }
+    if(PO.root.parentNode!==host){ host.innerHTML=''; host.appendChild(PO.root); }
+    sync(); draw();
+   },
+   mounted:function(host){ return !!PO.root&&PO.root.parentNode===host; },
+   _state:PO, _rend:rend, _buildTex:buildTex, _build:build
+  };
+ })();
+
  render(); popular();
 })();
 </script>
@@ -2736,7 +3235,7 @@ Q('img').forEach(ib);
 new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){m.target.classList.remove('kz-ok');ib(m.target);return}m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==='IMG')ib(n);else Q('img',n).forEach(ib)})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 setTimeout(function(){Q('img:not(.kz-ok)').forEach(ok)},6000);
 /* DYNAMIC ISLAND */
-var PG={dl:['Unduh','download'],tools:['Tools','grid'],ch:['Saluran','send'],extra:['Extra','crown'],game:['Game','controller'],ai:['Fiverun AI','robot'],music:['Musik','note']},pk;
+var PG={dl:['Unduh','download'],tools:['Tools','grid'],ch:['Saluran','send'],extra:['Extra','crown'],game:['Game','controller'],ai:['Fiverun AI','robot'],music:['Music Player','note']},pk;
 var I=document.createElement('div');I.id='kzIsland';
 I.innerHTML='<button class="ki-pill" type="button" aria-label="Navigasi"><span class="ki-ic"></span><b></b><i class="ki-eq"><s></s><s></s><s></s></i></button><div class="ki-body"><div class="ki-in"><div class="ki-nav">'+Object.keys(PG).map(function(k){return '<button type="button" data-p="'+k+'">'+ico(PG[k][1])+PG[k][0]+'</button>'}).join('')+'</div>'+SEG+'</div></div>';
 document.body.appendChild(I);
@@ -2813,7 +3312,7 @@ function toast(t){var d=document.createElement('div');d.className='kz-toast';d.s
 /* HP + stabilitas: toast error/offline */
 m(function(){var last=0;document.documentElement.lang=document.documentElement.lang||'id';
 addEventListener('error',function(e){if(!e.error||Date.now()-last<8000)return;last=Date.now();toast('Ada kendala kecil. Halaman tetap jalan, coba ulangi aksinya.')});
-addEventListener('offline',function(){toast('Kamu offline. Musik dan AI butuh internet.')});addEventListener('online',function(){toast('Kembali online.')})});
+addEventListener('offline',function(){toast('Kamu offline. Music Player dan AI butuh internet.')});addEventListener('online',function(){toast('Kembali online.')})});
 /* MUSIK: kontrol layar kunci + cover, island ikut equalizer, pintasan keyboard */
 m(function(){var ms=navigator.mediaSession,s=function(a){return document.querySelector('#music [data-a="'+a+'"],#muMini [data-a="'+a+'"]')},on=function(){var p=$('muPp');return !!p&&p.classList.contains('on')},k='';
 if(ms)[['play','pp',0],['pause','pp',1],['nexttrack','next'],['previoustrack','prev']].forEach(function(a){try{ms.setActionHandler(a[0],function(){if(a[2]!==undefined&&on()!==!!a[2])return;var b=s(a[1]);b&&b.click()})}catch(e){}});
