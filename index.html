@@ -355,6 +355,7 @@ input.cb{flex:none;padding:0;width:18px;height:18px}input.rg{padding:0;width:100
 .po-sl span{width:96px;flex:none}
 .po-sl input{flex:1;min-width:0;accent-color:var(--pk);height:28px;padding:0}
 .po-hint{font-size:11px;font-weight:700;opacity:.7;margin:0}
+.po-err{color:var(--rd);opacity:1}
 .po-ck{display:flex;align-items:center;gap:8px;font:700 11px 'Space Mono',monospace}
 .po-ck input{width:18px;height:18px;accent-color:var(--pk);flex:none}
 .po-q{margin-top:0!important;font-size:14px!important;padding:10px!important}
@@ -2479,19 +2480,69 @@ showLogin();
  }); }
  /* ---- player ---- */
  var host=document.createElement('div'); host.className='muhost'; host.id='muHost'; host.innerHTML='<div id="ymplayer"></div>'; document.body.appendChild(host);
+
+ /* ---- sumber audio cadangan (Piped) bila YouTube iframe diam / diblokir ---- */
+ var useFb=false, wd=0, fbTok=0, fbCache={}, au=new Audio();
+ au.preload='auto'; au.setAttribute('playsinline','');
+ var PIPED=['https://pipedapi.kavin.rocks','https://api.piped.private.coffee','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://piped-api.garudalinux.org','https://api.piped.yt'];
+ function onSt(code){
+    playing=(code===1); window.ktYtPlaying=playing;
+    if(playing){ clearTimeout(wd); errs=0; var b=$('bgm'); if(b) b.pause(); var t=dstr(Date.now()); if(lib.st.d!==t){ lib.st.n=(lib.st.d===dstr(Date.now()-864e5)?lib.st.n:0)+1; lib.st.d=t; save(); if(tab==='home') render(); } }
+    else if(code===0){ if(rep===2){ pl.seekTo(0); pl.playVideo(); } else next(); }
+    ui();
+   }
+ function tmo(p,ms){ return new Promise(function(ok,no){ var t=setTimeout(function(){ no(new Error('timeout')); },ms); p.then(function(v){ clearTimeout(t); ok(v); },function(e){ clearTimeout(t); no(e); }); }); }
+ function anyOk(ps){ return new Promise(function(ok,no){ var n=ps.length,bad=0; if(!n) return no(new Error('kosong')); ps.forEach(function(p){ p.then(ok,function(){ if(++bad===n) no(new Error('semua sumber gagal')); }); }); }); }
+ function pipedUrl(base,id){
+  return tmo(fetch(base+'/streams/'+id),7000).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }).then(function(d){
+   var a=(d.audioStreams||[]).filter(function(s){ return s.url&&!s.videoOnly; }); if(!a.length) throw new Error('kosong');
+   var m=a.filter(function(s){ return /mp4|m4a/.test(s.mimeType||''); }), pool=(m.length&&!/firefox/i.test(navigator.userAgent))?m:a;
+   pool.sort(function(x,y){ return (y.bitrate||0)-(x.bitrate||0); });
+   var u=pool[0].url;
+   if(d.proxyUrl){ try{ var x=new URL(u), p=new URL(d.proxyUrl); x.searchParams.set('host',x.host); x.host=p.host; x.protocol=p.protocol; u=x.toString(); }catch(e){} }
+   return u;
+  });
+ }
+ function fbBases(){
+  return tmo(fetch('https://piped-instances.kavin.rocks/').then(function(r){ return r.json(); }),4000).then(function(l){
+   return l.filter(function(x){ return x.api_url; }).map(function(x){ return x.api_url.replace(/\/$/,''); }).slice(0,8);
+  }).catch(function(){ return []; }).then(function(l){ return l.concat(PIPED).filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,12); });
+ }
+ function fbResolve(id){
+  if(fbCache[id]) return Promise.resolve(fbCache[id]);
+  return fbBases().then(function(b){ return anyOk(b.map(function(x){ return pipedUrl(x,id); })); }).then(function(u){ fbCache[id]=u; return u; });
+ }
+ var shim={
+  loadVideoById:function(id){
+   var my=++fbTok; toast('Memuat audio cadangan...');
+   fbResolve(id).then(function(u){ if(my!==fbTok) return; au.src=u; au.volume=(+$('muVol').value)/100; var pr=au.play(); if(pr&&pr.catch) pr.catch(function(){ toast('Tap tombol putar untuk memulai.'); }); },function(){ if(my!==fbTok) return; toast('Semua sumber audio gagal. Tap YouTube di layar pemutar untuk membuka langsung.'); });
+  },
+  getPlayerState:function(){ return au.ended?0:(au.paused?2:1); },
+  playVideo:function(){ var pr=au.play(); if(pr&&pr.catch) pr.catch(function(){}); }, pauseVideo:function(){ au.pause(); }, stopVideo:function(){ au.pause(); },
+  seekTo:function(t){ try{ au.currentTime=t; }catch(e){} }, getCurrentTime:function(){ return au.currentTime||0; },
+  getDuration:function(){ return isFinite(au.duration)?au.duration:0; }, setVolume:function(v){ au.volume=v/100; }
+ };
+ au.addEventListener('playing',function(){ if(useFb) onSt(1); });
+ au.addEventListener('pause',function(){ if(useFb&&!au.ended) onSt(2); });
+ au.addEventListener('ended',function(){ if(useFb) onSt(0); });
+ au.addEventListener('error',function(){ var c=cs(); if(!useFb||!c) return; delete fbCache[c.id]; toast('Audio cadangan gagal dimuat. Tap YouTube di layar pemutar untuk membuka langsung.'); });
+ function fbPlay(s){
+  if(!s) return; useFb=true;
+  if(pl&&pl!==shim){ try{ pl.stopVideo(); }catch(e){} }
+  pl=shim; ready=true; if(vid) setVid(false); shim.loadVideoById(s.id);
+ }
+ function armWd(id){
+  clearTimeout(wd); if(useFb) return;
+  wd=setTimeout(function(){ var c=cs(); if(c&&c.id===id&&!playing&&!useFb){ toast('YouTube tidak merespons, pindah ke audio cadangan...'); fbPlay(c); } },9000);
+ }
  function init(){
   if(pl) return;
   var pv={playsinline:1,rel:0}; if(/^https?:/.test(location.protocol)) pv.origin=location.origin;
   pl=new YT.Player('ymplayer',{playerVars:pv,events:{
    onReady:function(){ ready=true; pl.setVolume(+$('muVol').value); if(pend!=null){ var n=pend; pend=null; play(n); } },
-   onStateChange:function(e){
-    playing=(e.data===1); window.ktYtPlaying=playing;
-    if(playing){ errs=0; var b=$('bgm'); if(b) b.pause(); var t=dstr(Date.now()); if(lib.st.d!==t){ lib.st.n=(lib.st.d===dstr(Date.now()-864e5)?lib.st.n:0)+1; lib.st.d=t; save(); if(tab==='home') render(); } }
-    else if(e.data===0){ if(rep===2){ pl.seekTo(0); pl.playVideo(); } else next(); }
-    ui();
-   },
+   onStateChange:function(e){ onSt(e.data); },
    onAutoplayBlocked:function(){ toast('Autoplay diblok browser. Tap tombol putar.'); },
-   onError:function(e){ var c=e.data; errs++; toast(c===153||c===152?'Error 153: YouTube nggak nerima Referer dari halaman ini. Buka lewat link https (hosting), bukan dari file lokal.':(c===101||c===150)?'Pemilik video ngelarang diputar di luar YouTube (kode '+c+').':'Gagal memutar (kode '+c+').'); if(c!==153&&errs<3) next(); }
+   onError:function(e){ var c=e.data; errs++; toast(c===153||c===152?'Error 153: YouTube nggak nerima Referer dari halaman ini. Buka lewat link https (hosting), bukan dari file lokal.':(c===101||c===150)?'Pemilik video ngelarang diputar di luar YouTube (kode '+c+').':'Gagal memutar (kode '+c+').'); if(cs()) fbPlay(cs()); }
   }});
  }
  function loadAPI(){ if(window.YT&&YT.Player){ init(); return; } if($('ytapi')) return; window.onYouTubeIframeAPIReady=init; var s=document.createElement('script'); s.id='ytapi'; s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
@@ -2499,7 +2550,7 @@ showLogin();
  function play(i){
   if(i<0||i>=q.length) return; idx=i; var s=q[i];
   lib.hist=lib.hist.filter(function(z){return z.id!==s.id}); lib.hist.unshift(s); lib.hist=lib.hist.slice(0,30); lib.cnt[s.id]=(lib.cnt[s.id]||0)+1; lib.tot++; save();
-  hl(); ui(); if(!ready){ pend=i; loadAPI(); return; } pl.loadVideoById(s.id);
+  hl(); ui(); armWd(s.id); if(!ready){ pend=i; loadAPI(); return; } pl.loadVideoById(s.id);
  }
  function next(){ if(shuf&&q.length>1){ var n; do{ n=Math.floor(Math.random()*q.length); }while(n===idx); play(n); } else if(idx+1<q.length) play(idx+1); else if(rep===1) play(0); }
  function prev(){ if(ready&&pl.getCurrentTime()>3) pl.seekTo(0); else play(idx-1); }
@@ -2829,9 +2880,16 @@ showLogin();
    var photo=PO.photo; if(!photo||PO.busy) return;
    var cv=document.createElement('canvas'); cv.width=photo.width; cv.height=photo.height; cv.getContext('2d').drawImage(photo,0,0);
    PO.busy='Menyiapkan...'; sync();
+   PO.err=''; var urls=['https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm','https://esm.sh/@imgly/background-removal@1.7.0','https://esm.run/@imgly/background-removal@1.7.0'];
+   function loadLib(i,last){
+    if(i>=urls.length) return Promise.reject(last||new Error('Library tidak bisa dimuat'));
+    return import(urls[i]).catch(function(e){ return loadLib(i+1,e); });
+   }
    new Promise(function(ok,no){ cv.toBlob(function(b){ b?ok(b):no(new Error('Foto gagal dibaca')); },'image/png'); }).then(function(blob){
-    return import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm').then(function(mod){
+    PO.busy='Memuat library...'; sync();
+    return loadLib(0).then(function(mod){
      var fn=mod.removeBackground||(mod.default&&mod.default.removeBackground)||mod.default;
+     if(typeof fn!=='function') throw new Error('removeBackground tidak ditemukan');
      return fn(blob,{model:PO.hq?'isnet_fp16':'isnet_quint8',output:{format:'image/png'},progress:function(key,cur,tot){
       if(String(key).indexOf('fetch')===0&&tot){ PO.busy='Mengunduh model '+Math.round(cur/tot*100)+'%'; sync(); }
       else if(String(key).indexOf('compute')===0){ PO.busy='Memisahkan objek...'; sync(); }
@@ -2839,7 +2897,7 @@ showLogin();
     });
    }).then(function(res){ return createImageBitmap(res); }).then(cleanEdges).then(function(cut){
     if(PO.photo===photo) PO.cut=cut;
-   }).catch(function(err){ console.error('[Poster] hapus background gagal',err); toast('Hapus background gagal. Cek koneksi lalu coba lagi.'); }).then(function(){ PO.busy=''; sync(); draw(); });
+   }).catch(function(err){ console.error('[Poster] hapus background gagal',err); PO.err='Hapus background gagal: '+((err&&err.message)||err)+'. Cek koneksi internet lalu coba lagi.'; }).then(function(){ PO.busy=''; sync(); draw(); });
   }
   function prep(file){
    return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){
@@ -2898,7 +2956,8 @@ showLogin();
    +'<div class="po-s"><h4>1. Foto</h4>'
    +'<div class="po-r"><label class="gbtn po-file"><span id="poFl">Pilih foto</span><input type="file" id="poFile" accept="image/*"></label><button class="gbtn" type="button" id="poBg" data-po="bg">Hapus background</button></div>'
    +'<label class="po-ck" id="poHq"><input type="checkbox" data-ck="hq">Hasil lebih halus (unduhan model lebih besar)</label>'
-   +'<p class="po-hint" id="poBgH">Hapus background supaya objek di foto tampil di depan kartu.</p>'
+   +'<p class="po-hint po-err" id="poErr"></p>'
+   +'<p class="po-hint" id="poBgH">Kartu menutupi foto? Tap Hapus background dulu, lalu pilih kartu dan atur Depan atau Belakang. Objek di foto akan tampil di depan kartu yang berposisi Belakang.</p>'
    +'<div id="poPh">'+slider('zoom','Zoom foto',1,2,.01)+slider('shift','Posisi foto',-1,1,.01)+'</div></div>'
    +'<div class="po-s"><h4>2. Kartu</h4>'
    +'<div class="po-r"><span>Jumlah</span>'+chipRow('count',[[1,'1'],[2,'2'],[3,'3'],[4,'4']])+'</div>'
@@ -2997,6 +3056,7 @@ showLogin();
    r.querySelector('#poPh').style.display=PO.photo?'':'none';
    r.querySelector('#poFl').textContent=PO.photo?'Ganti foto':'Pilih foto';
    var bg=r.querySelector('#poBg'); bg.disabled=!PO.photo||!!PO.busy||!!PO.cut; bg.textContent=PO.busy||(PO.cut?'Background terhapus':'Hapus background');
+   var er=r.querySelector('#poErr'); er.textContent=PO.err||''; er.style.display=PO.err?'':'none';
    r.querySelector('#poHq').style.display=(PO.photo&&!PO.cut)?'':'none';
    r.querySelector('#poBgH').style.display=(PO.photo&&!PO.cut)?'':'none';
    r.querySelector('#poFrH').style.display=PO.cut?'none':'';
