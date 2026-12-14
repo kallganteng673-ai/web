@@ -2614,6 +2614,13 @@ showLogin();
  var mt=document.querySelector('#navlist [data-p="music"]'); if(mt) mt.addEventListener('click',function(){ setTimeout(loadAPI,0); render(); });
  /* ---- POSTER: kartu musik 3D di atas foto, tanpa watermark ---- */
  var POSTER=(function(){
+  if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
+   CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    r=Math.min(Array.isArray(r)?(r[0]||0):(r||0),Math.abs(w)/2,Math.abs(h)/2);
+    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath();
+   };
+  }
+  var LOWMEM=(navigator.deviceMemory&&navigator.deviceMemory<=4)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
   var CW=600, CH=960, FONT='"Plus Jakarta Sans","Manrope",sans-serif';
   var SZ={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080]};
   var LAY={
@@ -2631,7 +2638,7 @@ showLogin();
   var uid=0;
   var PO={photo:null,cut:null,zoom:1,shift:0,ratio:'9:16',n:4,sel:0,sparkle:true,hq:false,busy:'',
    cards:[0,1,2,3].map(function(i){ var c=lay(4,i,'9:16'); c.id=i; c.song=null; c.progress=[.42,.63,.55,.37][i]; c.theme='dark'; c.front=false; c.layer=i; return c; }),
-   tex:[],tc:{},tk:0,bt:0,pl:{},sp:{},res:[],st:'',sq:0,rt:0,drag:null,raf:0,root:null,cv:null,imgs:{}};
+   tex:[],tc:{},tk:0,bt:0,pl:{},sp:{},res:[],st:'',sq:0,rt:0,drag:null,raf:0,root:null,cv:null,imgs:{},pm:'move',brush:48,cutV:0,mk:null,cutC:null,tintC:null,paint:null,mraf:0};
 
   /* ---- perspektif: kartu dipotong jadi segitiga kecil lalu dipetakan ---- */
   function proj(w,h,c,tx,ty,rz){
@@ -2669,7 +2676,10 @@ showLogin();
    var g=d.map(function(p){ var l=Math.hypot(p[0]-mx,p[1]-my)||1; return [p[0]+(p[0]-mx)/l*.8, p[1]+(p[1]-my)/l*.8]; });
    ctx.save(); trace(ctx,g); ctx.clip();
    ctx.transform(a,b,c,e,x0-a*u0-c*v0,y0-b*u0-e*v0);
-   ctx.drawImage(img,0,0); ctx.restore();
+   var bx=Math.max(0,Math.floor(Math.min(u0,u1,u2))-2), by=Math.max(0,Math.floor(Math.min(v0,v1,v2))-2);
+   var bw=Math.min(img.width,Math.ceil(Math.max(u0,u1,u2))+2)-bx, bh=Math.min(img.height,Math.ceil(Math.max(v0,v1,v2))+2)-by;
+   if(bw>0&&bh>0) ctx.drawImage(img,bx,by,bw,bh,bx,by,bw,bh);
+   ctx.restore();
   }
   function warp(ctx,img,p){
    var cols=10, rows=16, w=img.width, h=img.height;
@@ -2800,7 +2810,7 @@ showLogin();
    return (PO.sp[id]={key:key,canvas:cv,left:left,top:tp});
   }
   function pLayer(img,kind,W,H,os){
-   var key=[W,H,PO.zoom,PO.shift,os].join(), id=kind+'@'+os, l=PO.pl[id];
+   var key=[W,H,PO.zoom,PO.shift,os,kind==='p'?0:PO.cutV].join(), id=kind+'@'+os, l=PO.pl[id];
    if(!l||l.img!==img||l.key!==key){
     var cv=l?l.canvas:document.createElement('canvas'); cv.width=Math.round(W*os); cv.height=Math.round(H*os);
     var ctx=cv.getContext('2d'); ctx.setTransform(os,0,0,os,0,0); ctx.imageSmoothingQuality='high';
@@ -2826,6 +2836,7 @@ showLogin();
    layer(false);
    if(PO.cut) ctx.drawImage(pLayer(PO.cut,'c',W,H,os),0,0,W,H);
    layer(true);
+   if(PO.pm!=='move'&&os<1&&PO.tintC) ctx.drawImage(pLayer(PO.tintC,'t',W,H,os),0,0,W,H);
    /* sengaja tanpa watermark / logo */
   }
   function draw(){
@@ -2850,7 +2861,7 @@ showLogin();
       return t;
      });
     }));
-   }).then(function(tex){ if(my!==PO.tk) return; PO.tex=tex; draw(); });
+   }).then(function(tex){ if(my!==PO.tk) return; PO.tex=tex; draw(); }).catch(function(err){ console.error('[Poster] buat kartu gagal',err); toast('Kartu gagal dibuat. Coba pilih lagu lain.'); });
   }
 
   /* ---- hapus background (di browser, model diunduh sekali lalu di-cache) ---- */
@@ -2860,8 +2871,11 @@ showLogin();
     if(lab[s]||!d[s*4+3]) continue;
     var l=sizes.length, n=0; lab[s]=l; st.push(s);
     while(st.length){
-     var p=st.pop(); n++; var x=p%w, nb=[x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w];
-     for(var k=0;k<4;k++){ var q2=nb[k]; if(q2<0||q2>=lab.length||lab[q2]||!d[q2*4+3]) continue; lab[q2]=l; st.push(q2); }
+     var p=st.pop(); n++; var x=p%w, q2;
+     if(x>0){ q2=p-1; if(!lab[q2]&&d[q2*4+3]){ lab[q2]=l; st.push(q2); } }
+     if(x<w-1){ q2=p+1; if(!lab[q2]&&d[q2*4+3]){ lab[q2]=l; st.push(q2); } }
+     q2=p-w; if(q2>=0&&!lab[q2]&&d[q2*4+3]){ lab[q2]=l; st.push(q2); }
+     q2=p+w; if(q2<lab.length&&!lab[q2]&&d[q2*4+3]){ lab[q2]=l; st.push(q2); }
     }
     sizes.push(n);
    }
@@ -2876,34 +2890,101 @@ showLogin();
    specks(im,.03); ctx.putImageData(im,0,0);
    return createImageBitmap(cv);
   }
+  /* ---- objek depan: mask di resolusi foto, bisa dari AI atau dicat manual ---- */
+  function mkInit(){
+   var p=PO.photo; if(!p) return null;
+   if(!PO.mk||PO.mk.width!==p.width||PO.mk.height!==p.height){ PO.mk=document.createElement('canvas'); PO.mk.width=p.width; PO.mk.height=p.height; PO.cutC=null; PO.tintC=null; }
+   return PO.mk;
+  }
+  function recompose(){
+   var p=PO.photo, m=PO.mk; if(!p||!m) return;
+   function mk2(c){ if(!c||c.width!==p.width||c.height!==p.height){ c=document.createElement('canvas'); c.width=p.width; c.height=p.height; } return c; }
+   var c=PO.cutC=mk2(PO.cutC), x=c.getContext('2d');
+   x.globalCompositeOperation='source-over'; x.clearRect(0,0,c.width,c.height); x.drawImage(p,0,0);
+   x.globalCompositeOperation='destination-in'; x.drawImage(m,0,0); x.globalCompositeOperation='source-over';
+   var t=PO.tintC=mk2(PO.tintC), y=t.getContext('2d');
+   y.globalCompositeOperation='source-over'; y.clearRect(0,0,t.width,t.height); y.fillStyle='rgba(255,61,139,0.5)'; y.fillRect(0,0,t.width,t.height);
+   y.globalCompositeOperation='destination-in'; y.drawImage(m,0,0); y.globalCompositeOperation='source-over';
+   PO.cut=c; PO.cutV++;
+  }
+  function adoptCut(b){
+   var m=mkInit(); if(!m){ b.close&&b.close(); return; }
+   var x=m.getContext('2d'); x.globalCompositeOperation='source-over'; x.clearRect(0,0,m.width,m.height); x.imageSmoothingQuality='high'; x.drawImage(b,0,0,m.width,m.height);
+   b.close&&b.close(); recompose();
+  }
+  function stamp(x,cx,cy,r,er){
+   var a=er?'0,0,0':'255,255,255', g=x.createRadialGradient(cx,cy,r*.55,cx,cy,r);
+   g.addColorStop(0,'rgba('+a+',1)'); g.addColorStop(1,'rgba('+a+',0)');
+   x.globalCompositeOperation=er?'destination-out':'source-over'; x.fillStyle=g; x.beginPath(); x.arc(cx,cy,r,0,6.2832); x.fill();
+   x.globalCompositeOperation='source-over';
+  }
+  function paintTo(pt){
+   var p=PO.photo, S=SZ[PO.ratio], W=S[0], H=S[1], m=mkInit(); if(!p||!m||!PO.paint) return;
+   var sc=Math.max(W/p.width,H/p.height)*PO.zoom, w=p.width*sc, h=p.height*sc;
+   var px=(pt[0]-(W-w)/2)/sc, py=(pt[1]-((H-h)/2+PO.shift*(h-H)/2))/sc, r=Math.max(2,PO.brush/sc);
+   var x=m.getContext('2d'), er=PO.pm==='erase', last=PO.paint.last;
+   var d=last?Math.hypot(px-last[0],py-last[1]):0, n=Math.max(1,Math.ceil(d/Math.max(1,r*.25)));
+   for(var i=1;i<=n;i++){ var t=last?i/n:1; stamp(x,last?last[0]+(px-last[0])*t:px,last?last[1]+(py-last[1])*t:py,r,er); }
+   PO.paint.last=[px,py];
+   if(!PO.mraf) PO.mraf=requestAnimationFrame(function(){ PO.mraf=0; recompose(); draw(); });
+  }
+  /* ---- hapus background ringan untuk HP: MediaPipe selfie segmenter (model kecil, tidak makan memori) ---- */
+  function segLite(photo,my){
+   var B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', M='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite', seg=null;
+   PO.busy='Memuat pemisah ringan...'; sync();
+   function cdiff(f,w,h){ var c=0,cn=0,b=0,bn=0; for(var y=0;y<h;y+=3) for(var x=0;x<w;x+=3){ var v=f[y*w+x], ins=x>w*.25&&x<w*.75&&y>h*.25&&y<h*.75, out=x<w*.1||x>w*.9||y<h*.1||y>h*.9; if(ins){ c+=v; cn++; } else if(out){ b+=v; bn++; } } return (cn?c/cn:0)-(bn?b/bn:0); }
+   return import(B+'/+esm').then(function(mod){
+    return mod.FilesetResolver.forVisionTasks(B+'/wasm').then(function(fs){
+     function mk(d){ return mod.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:M,delegate:d},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true}); }
+     return mk('GPU').catch(function(){ return mk('CPU'); });
+    });
+   }).then(function(sg){
+    seg=sg; if(my!==PO.bt) throw new Error('dibatalkan');
+    PO.busy='Memisahkan orang...'; sync();
+    var sc=Math.min(1,640/Math.max(photo.width,photo.height)), w=Math.max(8,Math.round(photo.width*sc)), h=Math.max(8,Math.round(photo.height*sc));
+    var sm=document.createElement('canvas'); sm.width=w; sm.height=h; sm.getContext('2d').drawImage(photo,0,0,w,h);
+    var res=seg.segment(sm), ms=res.confidenceMasks||[];
+    if(!ms.length) throw new Error('Orang tidak terdeteksi di foto');
+    var mm=ms.length>1?ms[1]:ms[0], f=mm.getAsFloat32Array(), mw=mm.width||w, mh=mm.height||h;
+    var inv=cdiff(f,mw,mh)<-.25;
+    var mc=document.createElement('canvas'); mc.width=mw; mc.height=mh;
+    var mx=mc.getContext('2d'), id=mx.createImageData(mw,mh), n=mw*mh;
+    for(var i=0;i<n;i++){ var v=inv?1-f[i]:f[i]; id.data[i*4+3]=Math.round(Math.min(1,Math.max(0,v))*255); }
+    mx.putImageData(id,0,0);
+    try{ ms.forEach(function(m){ m.close&&m.close(); }); res.close&&res.close(); }catch(_){}
+    sm.width=sm.height=0;
+    var oc=document.createElement('canvas'); oc.width=photo.width; oc.height=photo.height;
+    var o=oc.getContext('2d'); o.imageSmoothingQuality='high'; o.drawImage(photo,0,0);
+    o.globalCompositeOperation='destination-in'; o.drawImage(mc,0,0,oc.width,oc.height);
+    mc.width=mc.height=0;
+    return createImageBitmap(oc).then(function(b){ oc.width=oc.height=0; return b; });
+   }).then(function(b){ try{ seg&&seg.close(); }catch(_){} return b; },function(e){ try{ seg&&seg.close(); }catch(_){} throw e; });
+  }
   function removeBg(){
    var photo=PO.photo; if(!photo||PO.busy) return;
-   var mx=PO.hq?1280:896, sc=Math.min(1,mx/Math.max(photo.width,photo.height));
+   var mx=LOWMEM?(PO.hq?896:640):(PO.hq?1280:896), sc=Math.min(1,mx/Math.max(photo.width,photo.height));
    var cv=document.createElement('canvas'); cv.width=Math.round(photo.width*sc); cv.height=Math.round(photo.height*sc); cv.getContext('2d').drawImage(photo,0,0,cv.width,cv.height);
-   var my=++PO.bt; PO.busy='Menyiapkan...'; sync();
+   var my=++PO.bt; PO.busy='Menyiapkan...'; sync(); PO.pl={};
    var tm=setTimeout(function(){ if(my!==PO.bt) return; PO.bt++; PO.busy=''; PO.err='Terlalu lama. Coba foto yang lebih kecil, matikan Hasil lebih halus, atau tutup aplikasi lain lalu ulangi.'; sync(); },150000);
    PO.err=''; var urls=['https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm','https://esm.sh/@imgly/background-removal@1.7.0','https://esm.run/@imgly/background-removal@1.7.0'];
    function loadLib(i,last){
     if(i>=urls.length) return Promise.reject(last||new Error('Library tidak bisa dimuat'));
     return import(urls[i]).catch(function(e){ return loadLib(i+1,e); });
    }
-   new Promise(function(ok,no){ cv.toBlob(function(b){ b?ok(b):no(new Error('Foto gagal dibaca')); },'image/png'); }).then(function(blob){
+   (LOWMEM?segLite(photo,my):new Promise(function(ok,no){ cv.toBlob(function(b){ b?ok(b):no(new Error('Foto gagal dibaca')); },'image/png'); }).then(function(blob){
     PO.busy='Memuat library...'; sync();
     return loadLib(0).then(function(mod){
      var fn=mod.removeBackground||(mod.default&&mod.default.removeBackground)||mod.default;
      if(typeof fn!=='function') throw new Error('removeBackground tidak ditemukan');
-     return fn(blob,{model:PO.hq?'isnet_fp16':'isnet_quint8',output:{format:'image/png'},proxyToWorker:true,progress:function(key,cur,tot){
+     return fn(blob,{model:(PO.hq&&!LOWMEM)?'isnet_fp16':'isnet_quint8',output:{format:'image/png'},proxyToWorker:true,progress:function(key,cur,tot){
       if(String(key).indexOf('fetch')===0&&tot){ PO.busy='Mengunduh model '+Math.round(cur/tot*100)+'%'; sync(); }
       else if(String(key).indexOf('compute')===0){ PO.busy='Memisahkan objek... (bisa 1-2 menit)'; sync(); }
      }});
     });
-   }).then(function(res){ if(my!==PO.bt) throw new Error('dibatalkan'); return createImageBitmap(res); }).then(cleanEdges).then(function(cut){
-    if(my!==PO.bt||PO.photo!==photo) return;
-    if(cut.width===photo.width) { PO.cut=cut; return; }
-    var c2=document.createElement('canvas'); c2.width=photo.width; c2.height=photo.height;
-    var x2=c2.getContext('2d'); x2.imageSmoothingQuality='high'; x2.drawImage(cut,0,0,c2.width,c2.height);
-    return createImageBitmap(c2).then(function(b){ if(my===PO.bt&&PO.photo===photo) PO.cut=b; });
-   }).catch(function(err){ console.error('[Poster] hapus background gagal',err); if(my===PO.bt) PO.err='Hapus background gagal: '+((err&&err.message)||err)+'. Cek koneksi internet lalu coba lagi.'; }).then(function(){ clearTimeout(tm); if(my===PO.bt){ PO.busy=''; sync(); draw(); } });
+   }).then(function(res){ if(my!==PO.bt) throw new Error('dibatalkan'); return createImageBitmap(res); })).then(cleanEdges).then(function(cut){
+    if(my!==PO.bt||PO.photo!==photo){ cut.close&&cut.close(); return; }
+    adoptCut(cut);
+   }).catch(function(err){ console.error('[Poster] hapus background gagal',err); if(my===PO.bt) PO.err='Hapus background gagal: '+((err&&err.message)||err)+'. Cek koneksi internet lalu coba lagi.'; }).then(function(){ clearTimeout(tm); cv.width=cv.height=0; if(my===PO.bt){ PO.busy=''; sync(); draw(); } });
   }
   function prep(file){
    return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){
@@ -2963,8 +3044,11 @@ showLogin();
    +'<div class="po-r"><label class="gbtn po-file"><span id="poFl">Pilih foto</span><input type="file" id="poFile" accept="image/*"></label><button class="gbtn" type="button" id="poBg" data-po="bg">Hapus background</button></div>'
    +'<label class="po-ck" id="poHq"><input type="checkbox" data-ck="hq">Hasil lebih halus (unduhan model lebih besar)</label>'
    +'<p class="po-hint po-err" id="poErr"></p>'
-   +'<p class="po-hint" id="poBgH">Kartu menutupi foto? Tap Hapus background dulu, lalu pilih kartu dan atur Depan atau Belakang. Objek di foto akan tampil di depan kartu yang berposisi Belakang.</p>'
-   +'<div id="poPh">'+slider('zoom','Zoom foto',1,2,.01)+slider('shift','Posisi foto',-1,1,.01)+'</div></div>'
+   +'<p class="po-hint" id="poBgH">Kartu menutupi foto? Tap Hapus background dulu, lalu pilih kartu dan atur Depan atau Belakang. Objek di foto akan tampil di depan kartu yang berposisi Belakang. Kalau hasil otomatis kurang pas atau fotonya bukan orang, cat objeknya manual di bawah.</p>'
+   +'<div id="poPh">'+slider('zoom','Zoom foto',1,2,.01)+slider('shift','Posisi foto',-1,1,.01)
+   +'<div class="po-r"><span>Objek depan</span>'+chipRow('pm',[['move','Geser kartu'],['add','Cat objek'],['erase','Hapus cat']])+'<button class="gbtn" type="button" data-po="mkreset">Reset</button></div>'
+   +slider('brush','Ukuran sikat',12,140,1)
+   +'<p class="po-hint">Cat bagian foto yang harus tampil di DEPAN kartu (mis. orangnya, warna pink = terpilih). Lalu pilih Geser kartu, pilih kartu, dan atur Posisi: Belakang.</p></div></div>'
    +'<div class="po-s"><h4>2. Kartu</h4>'
    +'<div class="po-r"><span>Jumlah</span>'+chipRow('count',[[1,'1'],[2,'2'],[3,'3'],[4,'4']])+'</div>'
    +'<div class="po-cs" id="poCs"></div>'
@@ -2996,6 +3080,8 @@ showLogin();
     else if(a==='up'||a==='down'){ var o=neigh(PO.cards.slice(0,PO.n),c,a==='up'?1:-1); if(o){ var l=c.layer; c.layer=o.layer; o.layer=l; sync(); draw(); } }
     else if(a==='reset'){ Object.assign(c,lay(PO.n,c.id,PO.ratio)); sync(); draw(); }
     else if(a==='bg') removeBg();
+    else if(a==='pm'){ if(!PO.photo) return; PO.pm=v; if(v!=='move') mkInit(); PO.paint=null; sync(); draw(); }
+    else if(a==='mkreset'){ PO.mk=null; PO.cutC=null; PO.tintC=null; PO.cut=null; PO.cutV++; PO.pl={}; sync(); draw(); }
     else if(a==='src'){
      var l2=v==='cur'?(cs()?[cs()]:[]):(v==='liked'?lib.liked:lib.hist);
      PO.res=l2.slice(0,30); PO.st=PO.res.length?'':(v==='cur'?'Belum ada lagu yang diputar.':'Belum ada lagu di daftar ini.'); resList();
@@ -3014,14 +3100,14 @@ showLogin();
     if(t.id==='poQ'){ clearTimeout(PO.rt); PO.rt=setTimeout(function(){ songSearch(t.value); },450); return; }
     var k=t.dataset&&t.dataset.sl; if(!k) return;
     var v=+t.value;
-    if(k==='zoom') PO.zoom=v; else if(k==='shift') PO.shift=v; else PO.cards[PO.sel][k]=v;
+    if(k==='zoom') PO.zoom=v; else if(k==='shift') PO.shift=v; else if(k==='brush') PO.brush=v; else PO.cards[PO.sel][k]=v;
     if(k==='progress'){ clearTimeout(PO.pt); PO.pt=setTimeout(buildTex,60); } else draw();
    });
    r.addEventListener('change',function(e){
     var t=e.target;
     if(t.id==='poFile'){
      var f=t.files&&t.files[0]; t.value=''; if(!f) return;
-     prep(f).then(function(bm){ PO.photo=bm; PO.cut=null; PO.zoom=1; PO.shift=0; sync(); draw(); }).catch(function(){ toast('Foto gagal dibuka. Coba file JPG atau PNG.'); });
+     prep(f).then(function(bm){ var o1=PO.photo,o2=PO.cut; PO.bt++; PO.busy=''; PO.photo=bm; PO.cut=null; PO.mk=null; PO.cutC=null; PO.tintC=null; PO.pm='move'; PO.cutV++; PO.pl={}; PO.zoom=1; PO.shift=0; try{ o1&&o1.close&&o1.close(); o2&&o2.close&&o2.close(); }catch(_){} sync(); draw(); }).catch(function(){ toast('Foto gagal dibuka. Coba file JPG atau PNG.'); });
     } else if(t.dataset&&t.dataset.ck==='hq'){ PO.hq=t.checked; }
     else if(t.dataset&&t.dataset.ck==='sparkle'){ PO.sparkle=t.checked; draw(); }
    });
@@ -3034,18 +3120,20 @@ showLogin();
     for(var i=0;i<cs2.length;i++) if(inPoly(pt,shape(cs2[i],S[0],S[1]).o)) return cs2[i];
     return null;
    }
-   cv.addEventListener('touchstart',function(e){ var t=e.touches[0]; if(t&&cardAt(toPt(t.clientX,t.clientY))) e.preventDefault(); },{passive:false});
+   cv.addEventListener('touchstart',function(e){ if(PO.pm!=='move'&&PO.photo){ e.preventDefault(); return; } var t=e.touches[0]; if(t&&cardAt(toPt(t.clientX,t.clientY))) e.preventDefault(); },{passive:false});
    cv.addEventListener('pointerdown',function(e){
+    if(PO.pm!=='move'&&PO.photo){ PO.paint={last:null}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} paintTo(toPt(e.clientX,e.clientY)); return; }
     var S=SZ[PO.ratio], pt=toPt(e.clientX,e.clientY), hit=cardAt(pt); if(!hit) return;
     PO.sel=hit.id; PO.res=[]; PO.st=''; resList(); sync();
     PO.drag={id:hit.id,dx:hit.x-pt[0]/S[0],dy:hit.y-pt[1]/S[1],x:hit.x,y:hit.y};
     cv.setPointerCapture(e.pointerId);
    });
    cv.addEventListener('pointermove',function(e){
+    if(PO.paint){ paintTo(toPt(e.clientX,e.clientY)); return; }
     if(!PO.drag) return; var S=SZ[PO.ratio], p=toPt(e.clientX,e.clientY), cl=function(v){ return Math.min(1,Math.max(0,v)); };
     PO.drag.x=cl(p[0]/S[0]+PO.drag.dx); PO.drag.y=cl(p[1]/S[1]+PO.drag.dy); draw();
    });
-   var end=function(){ var d=PO.drag; PO.drag=null; if(d){ var c=PO.cards[d.id]; c.x=d.x; c.y=d.y; draw(); } };
+   var end=function(){ if(PO.paint){ PO.paint=null; return; } var d=PO.drag; PO.drag=null; if(d){ var c=PO.cards[d.id]; c.x=d.x; c.y=d.y; draw(); } };
    cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
    return r;
   }
@@ -3054,14 +3142,15 @@ showLogin();
    r.querySelectorAll('[data-po=count]').forEach(function(b){ b.classList.toggle('on',+b.dataset.v===PO.n); });
    r.querySelectorAll('[data-po=ratio]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===PO.ratio); });
    r.querySelectorAll('[data-po=front]').forEach(function(b){ b.classList.toggle('on',(b.dataset.v==='1')===c.front); });
+   r.querySelectorAll('[data-po=pm]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===PO.pm); });
    r.querySelectorAll('[data-po=theme]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===c.theme); });
    r.querySelector('#poCs').innerHTML=PO.cards.slice(0,PO.n).map(function(x){
     return '<button class="chip'+(x.id===PO.sel?' on':'')+'" type="button" data-po="card" data-v="'+x.id+'">'+esc(x.song?meta(x.song).title.slice(0,22):'Kartu '+(x.id+1))+'</button>';
    }).join('');
-   r.querySelectorAll('[data-sl]').forEach(function(i){ var k=i.dataset.sl; i.value=k==='zoom'?PO.zoom:k==='shift'?PO.shift:c[k]; });
+   r.querySelectorAll('[data-sl]').forEach(function(i){ var k=i.dataset.sl; i.value=k==='zoom'?PO.zoom:k==='shift'?PO.shift:k==='brush'?PO.brush:c[k]; });
    r.querySelector('#poPh').style.display=PO.photo?'':'none';
    r.querySelector('#poFl').textContent=PO.photo?'Ganti foto':'Pilih foto';
-   var bg=r.querySelector('#poBg'); bg.disabled=!PO.photo||!!PO.busy||!!PO.cut; bg.textContent=PO.busy||(PO.cut?'Background terhapus':'Hapus background');
+   var bg=r.querySelector('#poBg'); bg.disabled=!PO.photo||!!PO.busy||!!PO.cut; bg.textContent=PO.busy||(PO.cut?'Objek terpilih':'Hapus background otomatis');
    var er=r.querySelector('#poErr'); er.textContent=PO.err||''; er.style.display=PO.err?'':'none';
    r.querySelector('#poHq').style.display=(PO.photo&&!PO.cut)?'':'none';
    r.querySelector('#poBgH').style.display=(PO.photo&&!PO.cut)?'':'none';
@@ -3075,16 +3164,27 @@ showLogin();
   /* ---- simpan ---- */
   function exportPoster(share){
    if(PO.tex.length<PO.n){ toast('Poster belum siap, tunggu sebentar.'); return; }
-   try{
-    var cv=document.createElement('canvas'); rend(cv,1,null);
-    cv.toBlob(function(b){
-     if(!b){ toast('Poster gagal disimpan. Coba sekali lagi.'); return; }
-     var f=new File([b],'music-player-poster.png',{type:'image/png'});
-     if(share&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; }
-     var u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
-     setTimeout(function(){ URL.revokeObjectURL(u); },1e4);
-    },'image/png');
-   }catch(err){ console.error('[Poster] simpan gagal',err); toast('Poster gagal disimpan. Cover lagu tidak bisa diambil, coba lagu lain.'); }
+   if(PO.exporting) return; PO.exporting=true; toast('Menyiapkan poster...');
+   function done(cv){ try{ if(cv) cv.width=cv.height=0; }catch(_){}
+    Object.keys(PO.sp).forEach(function(k){ if(/@1$/.test(k)){ try{ PO.sp[k].canvas.width=PO.sp[k].canvas.height=0; }catch(_){} delete PO.sp[k]; } });
+    Object.keys(PO.pl).forEach(function(k){ if(/@1$/.test(k)){ try{ PO.pl[k].canvas.width=PO.pl[k].canvas.height=0; }catch(_){} delete PO.pl[k]; } });
+    PO.exporting=false; }
+   setTimeout(function(){
+    var cv=null;
+    try{
+     cv=document.createElement('canvas'); rend(cv,1,null);
+     cv.toBlob(function(b){
+      try{
+       if(!b){ toast('Poster gagal disimpan. Coba sekali lagi.'); return; }
+       var f=new File([b],'music-player-poster.png',{type:'image/png'});
+       if(share&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; }
+       var u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
+       setTimeout(function(){ URL.revokeObjectURL(u); },1e4);
+      }catch(err2){ console.error('[Poster] simpan gagal',err2); toast('Poster gagal disimpan. Coba sekali lagi.'); }
+      finally{ done(cv); }
+     },'image/png');
+    }catch(err){ console.error('[Poster] simpan gagal',err); toast('Poster gagal disimpan. Cover lagu tidak bisa diambil, coba lagu lain.'); done(cv); }
+   },60);
   }
 
   return {
