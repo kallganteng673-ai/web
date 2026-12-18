@@ -3847,7 +3847,7 @@ async function openChat(){
  try{
   if(!F){await fbReady;const A=await import(FB_URL+'firebase-app.js');F=await import(FS_URL);db=F.getFirestore(A.getApp())}
   uid=auth.currentUser.uid;if(keyUid!==uid){myPriv=null;shared={};keyUid=uid}
-  try{isAdm=(await F.getDoc(F.doc(db,'admins',uid))).exists()}catch(e){}
+  try{isAdm=(await F.getDoc(F.doc(db,'admins',uid))).exists();window.__adErr=''}catch(e){isAdm=false;window.__adErr=e.code||e.message}
   if(!started){started=true;watchStories()}
   if(!uStarted){uStarted=true;F.onSnapshot(F.query(F.collection(db,'users'),F.limit(500)),s=>{s.docChanges().forEach(c=>{U[c.doc.id]=c.doc.data()});uRes();if(dmDraw)dmDraw()},()=>uRes())}
   F.setDoc(F.doc(db,'users',uid),{name:user},{merge:true}).catch(()=>{});ensureKeys().catch(()=>{});
@@ -3925,7 +3925,7 @@ function viewDMs(){
  B().innerHTML='<input class="cx-q" id="dmQ" placeholder="Cari pengguna..." autocomplete="off"><div id="dmL" style="flex:1;min-height:0;overflow-y:auto"></div>';
  const draw=()=>{const l=$('dmL');if(!l)return;const q=$('dmQ').value.trim().toLowerCase();l.innerHTML='';
   const r=Object.keys(U).map(id=>({id,...U[id]})).filter(u=>(u.id!==uid||isAdm)&&(u.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
-  if(!r.length)l.innerHTML='<div class="cx-empty">Belum ada pengguna lain.</div>';
+  if(!r.length)l.innerHTML='<div class="cx-empty">Belum ada pengguna lain.<br><br><small style="word-break:break-all;opacity:.8">UID: '+uid+'<br>Admin: '+(isAdm?'YA':'TIDAK')+(window.__adErr?'<br>Error: '+window.__adErr:'')+'</small></div>';
   r.forEach(u=>{const w=document.createElement('div');w.className='cx-row';const n=document.createElement('b');n.textContent=(u.name||'?')+(u.role?' ['+u.role+']':'');w.append(n);
    if(isAdm){const rb=document.createElement('button');rb.textContent='Role';rb.onclick=async()=>{
      const v=await dlg({title:'Role '+(u.name||'?'),msg:'owner, dev, mystery, vvip, khusus (pisah koma). Kosongkan untuk hapus.',input:true,def:u.role||'',ok:'Simpan'});if(v===null)return;
