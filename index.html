@@ -3799,6 +3799,7 @@ if(who){who.onchange=function(){
 .cx-in button:active{transform:translate(3px,3px);box-shadow:none}
 .cx-q{width:100%;box-sizing:border-box;border:3px solid var(--bk);border-radius:26px;padding:10px 16px;margin-bottom:8px;font-family:inherit;font-weight:700;background:#fff;color:#000;box-shadow:3px 3px 0 var(--bk)}
 .cx-sec{display:inline-block;background:var(--bk);color:#fff;font-weight:700;font-size:12px;padding:2px 10px;margin:8px 0 6px}
+.cxm .del,.cx-rp button,.cx-hd button{display:inline-flex;align-items:center;justify-content:center}
 .cx-empty{padding:30px 10px;text-align:center;font-weight:700;opacity:.7}
 .cx-row{display:flex;align-items:center;gap:8px;background:#fff;color:#000;border:3px solid var(--bk);padding:8px 10px;margin:0 0 8px;font-weight:700;font-size:13px}
 .cx-row b{flex:1;overflow:hidden;text-overflow:ellipsis}.cx-row small{opacity:.6;font-weight:400}
@@ -3845,15 +3846,26 @@ async function openChat(){
   render();
  }catch(e){B().innerHTML='<div class="cx-empty">Gagal memuat Firestore ('+(e.code||e.message)+')</div>'}
 }
-function render(){stop();B().innerHTML='';tab==='g'?mountChat(['chat_global'],isAdm,{title:'Chat Global',sub:'Semua pengguna Kalzy Tools',ic:'🌐'}):tab==='r'?viewGroups():viewDMs()}
+function render(){stop();B().innerHTML='';tab==='g'?mountChat(['chat_global'],isAdm,{title:'Chat Global',sub:'Semua pengguna Kalzy Tools',icn:'globe'}):tab==='r'?viewGroups():viewDMs()}
 
+const IC={lock:'<path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',group:'<circle cx="9" cy="9" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="8" r="2.5"/><path d="M17 13c3 0 4.5 2 4.5 5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',back:'<path d="M15 5l-7 7 7 7"/>',ck:'<path d="M4 12l5 5L20 6"/>',ck2:'<path d="M1 13l4 4L14 7M9 15l2 2L21 7"/>'};
+const si=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" style="vertical-align:-3px;flex:none">'+IC[n]+'</svg>';
+function dlg(o){return new Promise(res=>{
+ const ov=document.createElement('div');ov.className='cx-ov on';ov.style.zIndex=95;const c=document.createElement('div');c.className='cx-card';
+ const t=document.createElement('b');t.textContent=o.title||'';c.append(t);
+ if(o.msg){const p=document.createElement('small');p.style.whiteSpace='pre-wrap';p.textContent=o.msg;c.append(p)}
+ let inp=null;if(o.input){inp=document.createElement('input');inp.className='cx-q';inp.style.margin='0';inp.value=o.def||'';c.append(inp)}
+ const r=document.createElement('div');r.style.cssText='display:flex;gap:8px';const done=v=>{ov.remove();res(v)};
+ const ok=document.createElement('button');ok.className='gbtn';ok.textContent=o.ok||'OK';if(o.danger)ok.style.cssText='background:var(--rd);color:#fff';ok.onclick=()=>done(inp?inp.value:true);
+ const no=document.createElement('button');no.className='gbtn';no.textContent='Batal';no.onclick=()=>done(null);
+ r.append(ok,no);c.append(r);ov.append(c);ov.onclick=e=>{if(e.target===ov)done(null)};document.body.append(ov);if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')ok.click()}}})}
 const PAL=['#d6246e','#1d6bff','#0f9d58','#d46b00','#7a3cff','#c0392b'];
 const hue=u=>PAL[[...u].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length];
 const hm=ms=>new Date(ms).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 const dayL=ms=>{const d=new Date(ms),n=new Date(),k=x=>x.toDateString();return k(d)===k(n)?'Hari ini':k(d)===k(new Date(n-864e5))?'Kemarin':d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
 function mountChat(col,delAll,hd,cr){
- B().insertAdjacentHTML('beforeend','<div class="cx-hd"><button id="cxBk" type="button" style="display:'+(hd.back?'':'none')+'">←</button><div class="av">'+hd.ic+'</div><div class="t"><b id="cxTt"></b><small id="cxSb"></small></div>'+(hd.btn?'<button id="cxHb" type="button">'+hd.btn+'</button>':'')+'</div><div class="cx-log" id="cxLog"></div><div class="cx-rp" id="cxRp"><div><b id="cxRn"></b><span id="cxRt"></span></div><button id="cxRx" type="button">×</button></div><div class="cx-in"><input id="cxT" maxlength="500" placeholder="Ketik pesan" autocomplete="off"><button id="cxS" type="button" aria-label="Kirim"><svg class="i"><use href="#send"/></svg></button></div>');
- $('cxTt').textContent=hd.title;$('cxSb').textContent=hd.sub||'';
+ B().insertAdjacentHTML('beforeend','<div class="cx-hd"><button id="cxBk" type="button" style="display:'+(hd.back?'':'none')+'">'+si('back',18)+'</button><div class="av" id="cxAv"></div><div class="t"><b id="cxTt"></b><small id="cxSb"></small></div>'+(hd.btn?'<button id="cxHb" type="button">'+hd.btn+'</button>':'')+'</div><div class="cx-log" id="cxLog"></div><div class="cx-rp" id="cxRp"><div><b id="cxRn"></b><span id="cxRt"></span></div><button id="cxRx" type="button">'+si('x',12)+'</button></div><div class="cx-in"><input id="cxT" maxlength="500" placeholder="Ketik pesan" autocomplete="off"><button id="cxS" type="button" aria-label="Kirim"><svg class="i"><use href="#send"/></svg></button></div>');
+ hd.icn?$('cxAv').innerHTML=si(hd.icn,20):$('cxAv').textContent=hd.ic;$('cxTt').textContent=hd.title;$('cxSb').textContent=hd.sub||'';
  if(hd.back)$('cxBk').onclick=hd.back;if(hd.btn)$('cxHb').onclick=hd.onBtn;
  let rep=null;
  const setRep=m=>{rep=m?{name:m.name||'?',text:(m.text||'').slice(0,80)}:null;$('cxRp').style.display=rep?'flex':'none';if(rep){$('cxRn').textContent=rep.name;$('cxRt').textContent=rep.text;$('cxT').focus()}};
@@ -3861,7 +3873,7 @@ function mountChat(col,delAll,hd,cr){
  const log=$('cxLog');let first=true;
  let sq=0;chatU=F.onSnapshot(F.query(F.collection(db,...col),F.orderBy('ts','desc'),F.limit(60)),async s=>{
   await usersReady;const seq=++sq,nb=log.scrollTop+log.clientHeight>=log.scrollHeight-40,docs=s.docs.slice().reverse();
-  const dec=await Promise.all(docs.map(async d=>{const x=d.data({serverTimestamps:'estimate'});if(cr){try{const p=await cr.dec(x);x.text=p.t;x.reply=p.r}catch(e){x.text='🔒 Pesan tidak bisa dibuka'}x.name=x.uid===uid?user:hd.peer}else if(U[x.uid]&&U[x.uid].name)x.name=U[x.uid].name;return x}));
+  const dec=await Promise.all(docs.map(async d=>{const x=d.data({serverTimestamps:'estimate'});if(cr){try{const p=await cr.dec(x);x.text=p.t;x.reply=p.r}catch(e){x.text='Pesan tidak bisa dibuka'}x.name=x.uid===uid?user:hd.peer}else if(U[x.uid]&&U[x.uid].name)x.name=U[x.uid].name;return x}));
   if(seq!==sq)return;log.innerHTML='';let lu='',ld='';
   docs.forEach((d,ix)=>{const m=dec[ix],me=m.uid===uid,ms=m.ts?m.ts.toMillis():Date.now(),dl=dayL(ms);
    if(dl!==ld){const x=document.createElement('div');x.className='cx-day';x.textContent=dl;log.append(x);ld=dl;lu=''}
@@ -3872,9 +3884,9 @@ function mountChat(col,delAll,hd,cr){
     if(rs.length){const c=document.createElement('span');c.className='rl';c.textContent=rs.map(x=>x==='khusus'?(pf.title||'KHUSUS'):ROLE_NAME[x]).join(' + ');n.append(c)}el.append(n)}
    if(m.reply){const q=document.createElement('div'),qb=document.createElement('b');q.className='q';qb.textContent=m.reply.name;q.append(qb,document.createTextNode(m.reply.text));el.append(q)}
    const t=document.createElement('span'),mt=document.createElement('span');t.className='tx';t.textContent=m.text;
-   mt.className='mt';mt.textContent=hm(ms)+' ';if(me){const k=document.createElement('span');k.className='tk'+(d.metadata.hasPendingWrites?'':' ok');k.textContent=d.metadata.hasPendingWrites?'✓':'✓✓';mt.append(k)}
+   mt.className='mt';mt.textContent=hm(ms)+' ';if(me){const k=document.createElement('span');k.className='tk'+(d.metadata.hasPendingWrites?'':' ok');k.innerHTML=si(d.metadata.hasPendingWrites?'ck':'ck2',13);mt.append(k)}
    el.append(t,mt);el.onclick=()=>setRep(m);
-   if(me||delAll){const x=document.createElement('button');x.className='del';x.textContent='×';x.onclick=e=>{e.stopPropagation();F.deleteDoc(d.ref)};el.append(x)}
+   if(me||delAll){const x=document.createElement('button');x.className='del';x.innerHTML=si('x',10);x.onclick=e=>{e.stopPropagation();F.deleteDoc(d.ref)};el.append(x)}
    log.append(el);lu=m.uid});
   if(nb||first)log.scrollTop=log.scrollHeight;first=false;
  },e=>toast('Gagal memuat ('+e.code+')'));
@@ -3905,9 +3917,9 @@ function viewDMs(){
   if(!r.length)l.innerHTML='<div class="cx-empty">Belum ada pengguna lain.</div>';
   r.forEach(u=>{const w=document.createElement('div');w.className='cx-row';const n=document.createElement('b');n.textContent=(u.name||'?')+(u.role?' ['+u.role+']':'');w.append(n);
    if(isAdm){const rb=document.createElement('button');rb.textContent='Role';rb.onclick=async()=>{
-     const v=prompt('Role untuk '+(u.name||'?')+' (owner, dev, mystery, vvip, khusus; pisah koma; kosongkan = hapus)',u.role||'');if(v===null)return;
+     const v=await dlg({title:'Role '+(u.name||'?'),msg:'owner, dev, mystery, vvip, khusus (pisah koma). Kosongkan untuk hapus.',input:true,def:u.role||'',ok:'Simpan'});if(v===null)return;
      const rs=v.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(rs.some(x=>!ROLE_NAME[x]))return toast('Role nggak valid');
-     const d={role:rs.length?rs.join(','):F.deleteField()};if(rs.includes('khusus')){const t=prompt('Titel khusus (mis. JOMOK)',u.title||'');if(t)d.title=t.trim().slice(0,12)}
+     const d={role:rs.length?rs.join(','):F.deleteField()};if(rs.includes('khusus')){const t=await dlg({title:'Titel khusus',msg:'Contoh: JOMOK',input:true,def:u.title||'',ok:'Simpan'});if(t)d.title=t.trim().slice(0,12)}
      try{await F.setDoc(F.doc(db,'users',u.id),d,{merge:true});toast('Role disimpan')}catch(e){toast('Gagal ('+e.code+')')}};w.append(rb)}
    if(u.id!==uid){const bt=document.createElement('button');bt.textContent='Chat';bt.onclick=()=>viewDM(u.id,u.name||'?');w.append(bt)}
    l.append(w)})};
@@ -3919,14 +3931,15 @@ async function viewDM(peer,name){
  B().innerHTML='';
  const cr={enc:async(t,r)=>{const iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify({t,r}))))},
   dec:async x=>{const [i,c]=x.ct.split('.');return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(i)},key,unb(c))))}};
- mountChat(['dms',[uid,peer].sort().join('_'),'msgs'],false,{title:name,sub:'🔒 Terenkripsi',ic:name[0].toUpperCase(),back:()=>render(),noName:true,peer:name},cr);
+ mountChat(['dms',[uid,peer].sort().join('_'),'msgs'],false,{title:name,sub:'',ic:name[0].toUpperCase(),back:()=>render(),noName:true,peer:name},cr);
+ $('cxSb').innerHTML=si('lock',11)+' Terenkripsi';
 }
 
 /* ---- Grup ---- */
 const gTime=g=>g.created&&g.created.toMillis?g.created.toMillis():Date.now();
 function grow(l,g){
  const mem=g.members.includes(uid),ban=g.banned.includes(uid),r=document.createElement('div');r.className='cx-row';
- const nm=document.createElement('b');nm.textContent=(g.vis==='private'?'🔒 ':'🌐 ')+g.name;const sm=document.createElement('small');sm.textContent=g.members.length+' anggota';
+ const nm=document.createElement('b');nm.innerHTML=si(g.vis==='private'?'lock':'globe',14)+' ';nm.append(document.createTextNode(g.name));const sm=document.createElement('small');sm.textContent=g.members.length+' anggota';
  const bt=document.createElement('button');bt.textContent=ban?'Dibanned':mem?'Buka':'Gabung';bt.disabled=ban;
  bt.onclick=async()=>{if(!mem){try{await F.updateDoc(F.doc(db,'groups',g.id),{members:F.arrayUnion(uid),['names.'+uid]:user})}catch(e){return toast('Gagal gabung ('+e.code+')')}}viewRoom(g.id)};
  r.append(nm,sm,bt);l.append(r);
@@ -3934,7 +3947,7 @@ function grow(l,g){
 function viewGroups(){
  B().innerHTML='<div class="cx-bar" style="display:flex;gap:8px;padding-bottom:8px"><button id="gNew" type="button">+ Buat grup</button><button id="gJoin" type="button">Gabung pakai kode</button></div><div id="gList" style="overflow-y:auto"></div>';
  $('gNew').onclick=newGroup;
- $('gJoin').onclick=async()=>{const c=(prompt('Tempel kode undangan')||'').trim().replace(/[\/\s]/g,'');if(!c)return;
+ $('gJoin').onclick=async()=>{const c=((await dlg({title:'Gabung grup',msg:'Tempel kode undangan',input:true,ok:'Gabung'}))||'').trim().replace(/[\/\s]/g,'');if(!c)return;
   try{const r=F.doc(db,'groups',c),s=await F.getDoc(r);if(!s.exists())return toast('Kode nggak valid');if(s.data().banned.includes(uid))return toast('Kamu dibanned dari grup ini');
    if(!s.data().members.includes(uid))await F.updateDoc(r,{members:F.arrayUnion(uid),['names.'+uid]:user});viewRoom(c)}catch(e){toast('Gagal gabung ('+(e.code||e.message)+')')}};
  let mine=[],pub=[];const err=e=>toast('Gagal memuat ('+e.code+')');
@@ -3948,7 +3961,7 @@ function viewGroups(){
 }
 function newGroup(){
  const o=ovl('cxG');let vis='public';
- o.innerHTML='<div class="cx-card"><b>Grup baru</b><input class="cx-q" id="ngN" maxlength="30" placeholder="Nama grup" style="margin:0"><div style="display:flex;gap:8px"><button class="gbtn" id="ngU" type="button">🌐 Publik</button><button class="gbtn" id="ngR" type="button">🔒 Privat</button></div><small id="ngH"></small><div style="display:flex;gap:8px"><button class="gbtn" id="ngO" type="button">Buat</button><button class="gbtn" id="ngX" type="button">Batal</button></div></div>';
+ o.innerHTML='<div class="cx-card"><b>Grup baru</b><input class="cx-q" id="ngN" maxlength="30" placeholder="Nama grup" style="margin:0"><div style="display:flex;gap:8px"><button class="gbtn" id="ngU" type="button">'+si('globe',14)+' Publik</button><button class="gbtn" id="ngR" type="button">'+si('lock',14)+' Privat</button></div><small id="ngH"></small><div style="display:flex;gap:8px"><button class="gbtn" id="ngO" type="button">Buat</button><button class="gbtn" id="ngX" type="button">Batal</button></div></div>';
  const set=v=>{vis=v;$('ngU').style.background=v==='public'?'var(--yl)':'';$('ngR').style.background=v==='private'?'var(--yl)':'';$('ngH').textContent=v==='public'?'Muncul di daftar, semua orang bisa gabung.':'Tidak muncul di daftar. Orang gabung pakai kode undangan.'};set('public');
  $('ngU').onclick=()=>set('public');$('ngR').onclick=()=>set('private');$('ngX').onclick=()=>o.remove();
  $('ngO').onclick=async()=>{const n=$('ngN').value.trim().slice(0,30);if(!n)return toast('Isi nama grup dulu');
@@ -3956,7 +3969,7 @@ function newGroup(){
 }
 function viewRoom(gid){
  stop();const ref=F.doc(db,'groups',gid);let g=null;
- mountChat(['groups',gid,'msgs'],false,{title:'Grup',sub:'',ic:'👥',back:()=>render(),btn:'Info',onBtn:()=>g&&members(g,ref)});
+ mountChat(['groups',gid,'msgs'],false,{title:'Grup',sub:'',icn:'group',back:()=>render(),btn:'Info',onBtn:()=>g&&members(g,ref)});
  const gu=F.onSnapshot(ref,s=>{
   if(!s.exists()||!s.data().members.includes(uid)){gu();toast('Kamu sudah tidak di grup ini');return render()}
   g={id:gid,...s.data()};$('cxTt').textContent=g.name;$('cxSb').textContent=g.members.length+' anggota';
@@ -3967,17 +3980,17 @@ function members(g,ref){
  const own=g.owner===uid,adm=own||g.admins.includes(uid),ov=ovl('cxM');
  const c=document.createElement('div');c.className='cx-card';c.innerHTML='<b>'+'Anggota'+'</b>';
  g.members.forEach(m=>{const r=document.createElement('div');r.className='cx-row';const n=document.createElement('b');
-  n.textContent=(g.names&&g.names[m]||'?')+(m===g.owner?' 👑':g.admins.includes(m)?' ⭐':'');r.append(n);
+  n.textContent=(g.names&&g.names[m]||'?')+(m===g.owner?' · Pemilik':g.admins.includes(m)?' · Admin':'');r.append(n);
   if(adm&&m!==uid&&m!==g.owner&&(own||!g.admins.includes(m))){const k=document.createElement('button');k.className='d';k.textContent='Ban';
-   k.onclick=async()=>{if(confirm('Ban '+(g.names[m]||'user')+'?')){try{await F.updateDoc(ref,{members:F.arrayRemove(m),banned:F.arrayUnion(m)});ov.remove()}catch(e){toast('Gagal ('+e.code+')')}}};r.append(k)}
-  if(own&&m!==uid){const a=document.createElement('button');a.textContent=g.admins.includes(m)?'−Admin':'+Admin';
+   k.onclick=async()=>{if(await dlg({title:'Ban anggota',msg:'Ban '+(g.names[m]||'user')+'?',ok:'Ban',danger:true})){try{await F.updateDoc(ref,{members:F.arrayRemove(m),banned:F.arrayUnion(m)});ov.remove()}catch(e){toast('Gagal ('+e.code+')')}}};r.append(k)}
+  if(own&&m!==uid){const a=document.createElement('button');a.textContent=g.admins.includes(m)?'Cabut admin':'Jadi admin';
    a.onclick=async()=>{try{await F.updateDoc(ref,{admins:g.admins.includes(m)?F.arrayRemove(m):F.arrayUnion(m)});ov.remove()}catch(e){toast('Gagal ('+e.code+')')}};r.append(a)}
   c.append(r)});
  const f=document.createElement('div');f.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
  const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='gbtn';b.textContent=t;if(cls)b.style.background=cls;b.onclick=fn;f.append(b)};
  if(!own)mk('Keluar grup','',async()=>{try{await F.updateDoc(ref,{members:F.arrayRemove(uid)});ov.remove()}catch(e){toast('Gagal ('+e.code+')')}});
- if(own)mk('Hapus grup','var(--rd)',async()=>{if(confirm('Hapus grup ini?')){try{await F.deleteDoc(ref);ov.remove()}catch(e){toast('Gagal ('+e.code+')')}}});
- const vs=document.createElement('small');vs.style.wordBreak='break-all';vs.textContent=(g.vis==='private'?'🔒 Privat':'🌐 Publik')+' · Kode undangan: '+g.id;c.insertBefore(vs,c.children[1]);
+ if(own)mk('Hapus grup','var(--rd)',async()=>{if(await dlg({title:'Hapus grup',msg:'Grup ini dihapus permanen.',ok:'Hapus',danger:true})){try{await F.deleteDoc(ref);ov.remove()}catch(e){toast('Gagal ('+e.code+')')}}});
+ const vs=document.createElement('small');vs.style.wordBreak='break-all';vs.textContent=(g.vis==='private'?'Privat':'Publik')+' · Kode undangan: '+g.id;c.insertBefore(vs,c.children[1]);
  mk('Salin kode','',()=>{try{navigator.clipboard.writeText(g.id);toast('Kode disalin')}catch(e){toast('Salin manual dari teks')}});
  if(own)mk(g.vis==='private'?'Jadikan Publik':'Jadikan Privat','',async()=>{try{await F.updateDoc(ref,{vis:g.vis==='private'?'public':'private'});ov.remove()}catch(e){toast('Gagal ('+e.code+')')}});
  mk('Tutup','',()=>ov.remove());c.append(f);ov.append(c);
@@ -4004,7 +4017,7 @@ function compose(){
  o.innerHTML='<div class="cx-card"><b>Story baru (hilang setelah 24 jam)</b><textarea id="scT" maxlength="200" placeholder="Tulis sesuatu..."></textarea><div class="cx-sw" id="scC">'+COL.map((c,i)=>'<i data-c="'+c+'" style="background:'+c+'" class="'+(i?'':'on')+'"></i>').join('')+'</div><input type="file" id="scF" accept="image/*"><small id="scI"></small><div style="display:flex;gap:8px"><button class="gbtn" id="scP" type="button">Posting</button><button class="gbtn" id="scX" type="button">Batal</button></div></div>';
  $('scC').onclick=e=>{const i=e.target.closest('i');if(!i)return;bg=i.dataset.c;$('scC').querySelectorAll('i').forEach(x=>x.classList.toggle('on',x===i))};
  $('scX').onclick=()=>o.remove();
- $('scF').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('scI').textContent='Memproses foto...';try{img=await shrink(f);$('scI').textContent='Foto siap ✓'}catch(x){img=null;$('scI').textContent='Foto gagal/terlalu besar'}};
+ $('scF').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('scI').textContent='Memproses foto...';try{img=await shrink(f);$('scI').textContent='Foto siap'}catch(x){img=null;$('scI').textContent='Foto gagal/terlalu besar'}};
  $('scP').onclick=async()=>{const t=$('scT').value.trim();if(!t&&!img)return toast('Isi teks atau foto dulu');
   const d={uid,name:user,kind:img?'i':'t',text:t,bg,ts:F.serverTimestamp(),exp:F.Timestamp.fromMillis(Date.now()+864e5),views:[]};if(img)d.img=img;
   try{await F.addDoc(F.collection(db,'stories'),d);o.remove();toast('Story terkirim')}catch(e){toast('Gagal posting ('+e.code+')')}};
@@ -4020,10 +4033,10 @@ function viewer(list,i){
   else{const t=document.createElement('div');t.className='txt';t.textContent=s.text;v.append(t)}
   const top=document.createElement('div');top.className='top';const nm=document.createElement('b');
   nm.textContent=s.name+' · '+(s.ts?new Date(s.ts.toMillis()).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'');top.append(nm);
-  if(s.uid===uid){const vw=document.createElement('span');vw.textContent='👁 '+((s.views||[]).length);top.append(vw);
+  if(s.uid===uid){const vw=document.createElement('span');vw.innerHTML=si('eye',14)+' '+((s.views||[]).length);top.append(vw);
    const dl=document.createElement('button');dl.textContent='Hapus';dl.onclick=e=>{e.stopPropagation();F.deleteDoc(s.ref).then(close)};top.append(dl)}
   else if(isAdm){const dl=document.createElement('button');dl.textContent='Hapus';dl.onclick=e=>{e.stopPropagation();F.deleteDoc(s.ref).then(close)};top.append(dl)}
-  const x=document.createElement('button');x.textContent='✕';x.onclick=e=>{e.stopPropagation();close()};top.append(x);v.append(top);
+  const x=document.createElement('button');x.innerHTML=si('x',12);x.onclick=e=>{e.stopPropagation();close()};top.append(x);v.append(top);
   v.onclick=e=>{const r=v.getBoundingClientRect();show(e.clientX-r.left<r.width/3?i-1:i+1)};
   o.append(v);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.classList.add('go')));
   seen[s.id]=1;try{localStorage.setItem('kz_seen',JSON.stringify(seen))}catch(e){}drawStrip();
