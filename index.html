@@ -409,6 +409,38 @@ textarea.li{resize:vertical}.vb{width:18px;height:18px;flex:none;vertical-align:
 .cbox pre{margin:0!important;max-height:340px!important;overflow:auto!important;white-space:pre!important;word-break:normal!important;background:#111!important;color:#e8e8e8!important;padding:12px!important;font:400 12px/1.55 'Space Mono',monospace!important;tab-size:2}
 .cbox code{font:inherit;white-space:pre}
 </style>
+
+<style id="anim-css">
+#p-anim .an-w{flex:none;display:flex;flex-direction:column;gap:12px}
+#p-anim .an-lock{display:none;background:var(--rd);color:#fff;border:4px solid var(--bk);box-shadow:6px 6px 0 var(--bk);padding:12px;font:700 13px 'Space Mono',monospace;line-height:1.5}
+#p-anim .an-lock.on{display:block}
+#p-anim .an-lock button{margin-top:8px;display:block}
+#p-anim .an-hint{font-size:12px;font-weight:700;opacity:.75;margin:0}
+#p-anim .an-row{display:flex;gap:8px;flex-wrap:wrap}
+#p-anim .an-row select{flex:1;min-width:110px;border:3px solid var(--bk);background:var(--wh);padding:10px 8px;font:700 12px 'Space Mono',monospace;color:var(--bk)}
+#p-anim .an-ex{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+#p-anim .an-ex::-webkit-scrollbar{display:none}
+#p-anim .an-ex button{flex:none;border:3px solid var(--bk);background:var(--wh);padding:7px 10px;font:700 11px 'Space Mono',monospace;color:var(--bk);box-shadow:3px 3px 0 var(--bk)}
+#p-anim .an-ex button:active{transform:translate(3px,3px);box-shadow:none}
+#p-anim .an-st{display:none;align-items:center;gap:8px;background:var(--yl);color:#000;border:3px solid var(--bk);padding:10px 12px;font:700 12px 'Space Mono',monospace}
+#p-anim .an-st.on{display:flex}
+#p-anim .an-st.err{background:var(--rd);color:#fff}
+#p-anim .an-st.ok{background:var(--gr)}
+#p-anim .an-box{width:min(100%,calc(58vh * var(--arn,.5625)));margin:4px auto 0;aspect-ratio:var(--ar,9/16);position:relative;border:4px solid var(--bk);box-shadow:7px 7px 0 var(--bk);background:#111}
+#p-anim .an-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#p-anim .an-act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#p-anim .an-act .gbtn{text-align:center;padding:12px 8px}
+#p-anim .an-act .gbtn.main{background:var(--pk);grid-column:1/-1;font-size:15px}
+#p-anim .an-act .gbtn:disabled{opacity:.5}
+#p-anim .an-out{display:none;background:var(--wh);border:4px solid var(--bk);box-shadow:6px 6px 0 var(--bk);padding:12px;color:#000}
+#p-anim .an-out.on{display:block}
+#p-anim .an-out video{display:block;width:100%;max-height:50vh;background:#000;border:3px solid var(--bk);margin-bottom:10px}
+#p-anim .an-out a{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--gr);border:4px solid var(--bk);box-shadow:5px 5px 0 var(--bk);padding:12px;font:400 16px 'Archivo Black',sans-serif;text-transform:uppercase;text-decoration:none;color:#000}
+#p-anim .an-out small{display:block;margin-top:8px;font-size:11px;font-weight:700;opacity:.8}
+#p-anim details{background:var(--wh);border:3px solid var(--bk);padding:8px 10px;color:#000}
+#p-anim details summary{font:700 12px 'Space Mono',monospace;text-transform:uppercase;cursor:pointer}
+#p-anim details textarea{min-height:200px;font-size:12px;white-space:pre;overflow:auto}
+</style>
 <style id="kz-upgrade">
 /* ===== KALZY UPGRADE LAYER ===== */
 :root{--mut:#5b574c;--ease:cubic-bezier(.2,.8,.2,1);--sh:#000;--r:0}
@@ -707,6 +739,7 @@ Warna tema<div class="psw" id="psw"></div>
     <button data-p="game"><svg class="i"><use href="#controller"/></svg>Game</button>
     <button data-p="ai"><svg class="i"><use href="#robot"/></svg>Fiverun AI</button>
     <button data-p="music"><svg class="i"><use href="#note"/></svg>Music Player</button>
+    <button data-p="anim"><svg class="i"><use href="#video"/></svg>Nyxara</button>
   </nav>
   <button class="bgt" type="button" aria-pressed="true"><span class="spk"><i></i><b></b></span><span class="bgl">Musik latar: ON</span></button>
   <button class="rdbtn" id="rdopen" type="button"><svg class="i"><use href="#crown"/></svg>Redeem</button>
@@ -788,14 +821,46 @@ Warna tema<div class="psw" id="psw"></div>
     </div>
   </section>
 
-  <!-- FIVERUN AI -->
+  <!-- Fiverun -->
   <section class="pane full" id="p-ai">
     <div class="sec" style="margin-top:0"><span><svg class="i"><use href="#robot"/></svg>Fiverun AI</span><button class="burger" id="aiMenu" type="button"><svg class="i"><use href="#menu"/></svg></button></div>
     <div class="chat" id="chatLog"></div><div class="afile" id="aiFname"></div><div class="cin">
       <input type="file" id="aiFile" hidden accept="text/*,image/*,.js,.json,.html,.css,.py,.md,.csv"><button id="aiAttach" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l9-9a3.3 3.3 0 014.7 4.7l-9 9a1.7 1.7 0 01-2.4-2.4l8.3-8.3"/></svg></button><input id="aiIn" placeholder="Tanya apa saja ke Fiverun...">
       <button id="aiSend" type="button"><svg class="i"><use href="#send"/></svg></button>
     </div>
+  <div class="chtool"><select id="aiWho" aria-label="Pilih AI"><option value="fiverun">AI: Fiverun (chat)</option><option value="nyxara">AI: Nyxara (animasi, VVIP+)</option></select></div>
   <div class="chtool"><select id="aiModel"><option value="">Model: Otomatis</option><option value="fast">Model: Cepat</option><option value="smart">Model: Pintar</option></select><button class="gbtn" id="aiReset" type="button">Reset chat</button></div>
+  </section>
+
+
+  <!-- ANIMASI AI -->
+  <section class="pane full" id="p-anim">
+    <div class="sec" style="margin-top:0"><span><svg class="i"><use href="#video"/></svg>Nyxara &middot; Animasi AI</span><button class="burger" id="animMenu" type="button"><svg class="i"><use href="#menu"/></svg></button></div>
+    <div class="an-w">
+      <div class="an-lock" id="anLock"></div>
+      <div class="panel">
+        <div class="lbl"><svg class="i"><use href="#bolt"/></svg>Deskripsikan animasinya</div>
+        <textarea class="ta" id="anPrompt" maxlength="600" placeholder="Contoh: piala emas muncul dengan kilau, teks JUARA II masuk dari bawah"></textarea>
+        <div class="an-ex" id="anEx"></div>
+        <div class="an-row">
+          <select id="anStyle" aria-label="Gaya"><option value="brutal">Gaya: Brutal (kuning/pink)</option><option value="neon">Gaya: Neon gelap</option><option value="gold">Gaya: Emas premium</option><option value="clean">Gaya: Minimal bersih</option></select>
+          <select id="anRatio" aria-label="Rasio"><option value="9:16">9:16 (Reels/TikTok)</option><option value="16:9">16:9 (YouTube)</option><option value="1:1">1:1 (Feed)</option></select>
+          <select id="anDur" aria-label="Durasi"><option value="6">6 detik</option><option value="10" selected>10 detik</option><option value="15">15 detik</option></select>
+        </div>
+        <button class="go" id="anGo" type="button"><svg class="i"><use href="#bolt"/></svg><span id="anGoT">Buat animasi</span></button>
+      </div>
+      <div class="an-st" id="anSt"></div>
+      <div class="an-box" id="anBox"><iframe id="anFrame" title="Preview animasi" sandbox="allow-scripts"></iframe></div>
+      <div class="an-act">
+        <button class="gbtn" id="anPlay" type="button" disabled>Putar ulang</button>
+        <button class="gbtn" id="anRevB" type="button" disabled>Revisi</button>
+        <button class="gbtn main" id="anRec" type="button" disabled>Rekam &amp; unduh video</button>
+      </div>
+      <div id="anRevW" style="display:none"><textarea class="ta" id="anRev" maxlength="400" placeholder="Revisi: misal 'teksnya lebih besar, warna jadi biru, tambah confetti'"></textarea><button class="go" id="anRevGo" type="button" style="margin-top:6px;font-size:16px">Terapkan revisi</button></div>
+      <div class="an-out" id="anOut"></div>
+      <details><summary>Lihat / edit kode</summary><textarea class="ta" id="anCode" spellcheck="false" placeholder="Kode animasi muncul di sini setelah dibuat"></textarea><button class="gbtn" id="anRun" type="button">Jalankan kode</button></details>
+      <p class="an-hint">Animasi digambar di canvas dan direkam langsung di browser (jalan real-time, durasi 10 detik = rekam 10 detik). Hasil bisa MP4 atau WebM tergantung browser. Kalau WebM, convert ke MP4 lewat CapCut/HandBrake.</p>
+    </div>
   </section>
 
   <section class="pane full" id="p-music">
@@ -1975,7 +2040,7 @@ function openGame(id){
 $('gback').onclick = () => { clearG(); $('gameWrap').classList.remove('on'); $('gameGrid').style.display=''; $('gTools').style.display=''; };
 $('gameGrid').onclick = e => { const c=e.target.closest('.card'); if(c) openGame(c.dataset.id); };
 
-/* Fiverun AI */
+/* Fiverun */
 function addMsg(role, text){ const d=document.createElement('div'); d.className = role==='user'?'msgU':'msgA'; d.textContent=text; $('chatLog').appendChild(d); $('chatLog').scrollTop=$('chatLog').scrollHeight; }
 let aiHistory=[];
 const AI_SYSTEM = 'Kamu adalah Fiverun, asisten AI di website Kalzy Tools (downloader TikTok/Instagram/Spotify/Apple Music/CapCut/MediaFire/Pinterest, mini game, dan AI). ' +
@@ -2134,7 +2199,7 @@ async function loadQuota(){
  }catch(e){}
 }
 function showWho(){
- $('whot').textContent = (pget('dn') || user || 'Masuk') + (role ? ' [' + RL() + ']' : ''); $('who').querySelectorAll('.vb').forEach(x=>x.remove()); if(user) $('who').insertAdjacentHTML('beforeend', roleVb());
+ $('whot').textContent = (pget('dn') || user || 'Masuk') + (role ? ' [' + RL() + ']' : (user ? ' [FREE]' : '')); $('who').querySelectorAll('.vb').forEach(x=>x.remove()); if(user) $('who').insertAdjacentHTML('beforeend', roleVb());
  Object.keys(ROLE_NAME).forEach(k => $('who').classList.toggle(k, role === k));
  $('cof').classList.toggle('on', !!user);
  renderProfileCard(); renderExtra();
@@ -2209,7 +2274,7 @@ const PPK='kalzy_pp';
 function getPP(){ try{ const p=localStorage.getItem(PPK)||''; return p.startsWith('data:image/')?p:''; }catch(e){ return ''; } }
 function paintAv(el){ const p=getPP(); el.style.backgroundImage=p?'url("'+p+'")':''; el.textContent=p?'':(user?user[0].toUpperCase():'?'); el.dataset.role=role; }
 function renderProfileCard(){
- $('pcName').textContent=pget('dn')||user||'Tamu'; $('pcRole').textContent=role?RL():'Member'; $('pcId').textContent=getDid();
+ $('pcName').textContent=pget('dn')||user||'Tamu'; $('pcRole').textContent=role?RL():'FREE'; $('pcId').textContent=getDid();
  paintAv($('pavSm')); paintAv($('pavBig'));
 }
 function openProfile(){ closeSidebar(); if(!user){ showLogin(); return; } $('pun').value=user; $('perr').textContent=''; $('pid').textContent=getDid(); renderProfileCard(); ttlSync(); fillPV(); $('pov').classList.add('on'); }
@@ -2247,7 +2312,7 @@ function roleVb(){return roles.indexOf('owner')>=0?vb('#e5261f'):roles.indexOf('
 const ACC=['#2f6bff','#ff3d8b','#22e07a','#ffe500','#ff8a00','#b266ff','#111111'];
 function fillSw(){ const a=pget('acc')||ACC[0]; $('psw').innerHTML=ACC.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" class="'+(a===c?'on':'')+'"></button>').join(''); }
 function renderPV(){ const b=pget('ban'),l=$('plk').value.trim(); $('pov').style.setProperty('--pa',pget('acc')||ACC[0]); $('pban').style.backgroundImage=b?'url("'+b+'")':'';
- $('pvName').textContent=$('pdn').value.trim()||user||'Tamu'; $('pvName').insertAdjacentHTML('beforeend',roleVb()); $('pvRole').textContent=role?RL():'Member';
+ $('pvName').textContent=$('pdn').value.trim()||user||'Tamu'; $('pvName').insertAdjacentHTML('beforeend',roleVb()); $('pvRole').textContent=role?RL():'FREE';
  $('pvBio').textContent=$('pbio').value.trim(); $('pvLk').textContent=/^(https?:\/\/)?[^\s]+\.[^\s]+$/i.test(l)?l:''; }
 function fillPV(){ $('pdn').value=pget('dn'); $('pbio').value=pget('bio'); $('plk').value=pget('lk'); fillSw(); renderPV(); }
 $('psw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pset('acc',b.dataset.c); fillSw(); renderPV(); };
@@ -2270,7 +2335,7 @@ const EXTRA=[
 const XR={};
 function renderExtra(){
  const n=EXTRA.filter(t=>rank(role)>=rank(t.min)).length;
- $('xhint').textContent='Role: '+(role?RL():'Member')+' · '+n+'/'+EXTRA.length+' tools terbuka. VVIP < ??? < DEV < OWNER. Cuma OWNER yang bisa multirole.';
+ $('xhint').textContent='Role: '+(role?RL():'FREE')+' · '+n+'/'+EXTRA.length+' tools terbuka. VVIP < ??? < DEV < OWNER. Cuma OWNER yang bisa multirole.';
  $('xgrid').innerHTML=EXTRA.map(t=>{ const ok=rank(role)>=rank(t.min); return '<button class="card'+(ok?'':' lock')+'" data-id="'+t.id+'" style="--c:'+t.color+'"><span class="st '+(ok?'ok':'')+'">'+(ok?'Buka':MINTEXT(t.min))+'</span>'+ico(ok?t.icon:'lock','big')+'<b>'+t.name+'</b><small>'+(ok?'Siap dipakai':'Butuh '+MINTEXT(t.min))+'</small></button>'; }).join('');
 }
 function MINTEXT(m){ return ROLE_NAME[m]; }
@@ -2335,7 +2400,7 @@ XR.panel=el=>{
  const bad=e=>{ q('pnM').textContent='Gagal: '+e.message; };
  let USERS=[];
  const drawU=()=>{ const t=q('pnQ').value.trim().toLowerCase(), a=USERS.filter(u=>!t||u.user.includes(t));
-  q('pnUsers').innerHTML=a.length?a.map(u=>'<div class="hi" style="flex-wrap:wrap"><span class="u" style="white-space:normal;flex:1 1 100%">@'+esc(u.user)+' · '+esc(u.did.slice(3,7))+' · '+new Date(u.last).toLocaleDateString('id-ID')+' · aktif: '+(ROLE_NAME[u.eff]||'Member')+'</span><select class="ginput" style="margin:0" data-did="'+esc(u.did)+'"><option value="">Member</option>'+['vvip','mystery','owner'].map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+ROLE_NAME[r]+'</option>').join('')+'</select></div>').join(''):'<div class="empty">Belum ada pengguna</div>'; };
+  q('pnUsers').innerHTML=a.length?a.map(u=>'<div class="hi" style="flex-wrap:wrap"><span class="u" style="white-space:normal;flex:1 1 100%">@'+esc(u.user)+' · '+esc(u.did.slice(3,7))+' · '+new Date(u.last).toLocaleDateString('id-ID')+' · aktif: '+(ROLE_NAME[u.eff]||'FREE')+'</span><select class="ginput" style="margin:0" data-did="'+esc(u.did)+'"><option value="">Member</option>'+['vvip','mystery','owner'].map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+ROLE_NAME[r]+'</option>').join('')+'</select></div>').join(''):'<div class="empty">Belum ada pengguna</div>'; };
  const loadU=async()=>{ USERS=(await admin('/admin/users')).users; drawU(); };
  q('pnQ').oninput=drawU;
  q('pnUsers').onchange=async e=>{ const s=e.target.closest('select'); if(!s) return; try{ await admin('/admin/setrole',{did:s.dataset.did,role:s.value}); toast('Role diubah'); await loadU(); }catch(x){ bad(x); } };
@@ -2431,7 +2496,7 @@ showLogin();
   return o+'<h3><span>'+esc(p.name)+'</span><span><button class="gbtn" type="button" data-a="plback">Kembali</button> '+(p.songs.length?paBtn('pl:'+plOpen):'')+'</span></h3>'+rows('pl:'+plOpen,'Playlist kosong.');
  }
  function vMe(){
-  var nm=(typeof pget==='function'&&pget('dn'))||(typeof user!=='undefined'&&user)||'Tamu', r=(typeof role!=='undefined'&&role)?RL():'Member';
+  var nm=(typeof pget==='function'&&pget('dn'))||(typeof user!=='undefined'&&user)||'Tamu', r=(typeof role!=='undefined'&&role)?RL():'FREE';
   var S=function(c,n,t){ return '<div style="--c:'+c+'"><b>'+n+'</b>'+t+'</div>'; };
   return '<div class="mu-me"><div class="pav big" id="muAv"></div><b>'+esc(nm)+(typeof roleVb==='function'?roleVb():'')+'</b><small>'+esc(r)+'</small><small>ID '+esc(typeof getDid==='function'?getDid():'')+'</small><div class="grow"><button class="gbtn" type="button" data-a="prof">Edit profil</button></div></div>'
    +'<div class="mu-sg">'+S('var(--pk)',lib.liked.length,'Disukai')+S('var(--gr)',lib.pls.length,'Playlist')+S('var(--or)',streak(),'Streak')+S('var(--yl)',lib.tot,'Diputar')+'</div>'
@@ -3401,7 +3466,7 @@ Q('img').forEach(ib);
 new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){m.target.classList.remove('kz-ok');ib(m.target);return}m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==='IMG')ib(n);else Q('img',n).forEach(ib)})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 setTimeout(function(){Q('img:not(.kz-ok)').forEach(ok)},6000);
 /* DYNAMIC ISLAND */
-var PG={dl:['Unduh','download'],tools:['Tools','grid'],ch:['Saluran','send'],extra:['Extra','crown'],game:['Game','controller'],ai:['Fiverun AI','robot'],music:['Music Player','note']},pk;
+var PG={dl:['Unduh','download'],tools:['Tools','grid'],ch:['Saluran','send'],extra:['Extra','crown'],game:['Game','controller'],ai:['Fiverun AI','robot'],music:['Music Player','note'],anim:['Nyxara','video']},pk;
 var I=document.createElement('div');I.id='kzIsland';
 I.innerHTML='<button class="ki-pill" type="button" aria-label="Navigasi"><span class="ki-ic"></span><b></b><i class="ki-eq"><s></s><s></s><s></s></i></button><div class="ki-body"><div class="ki-in"><div class="ki-nav">'+Object.keys(PG).map(function(k){return '<button type="button" data-p="'+k+'">'+ico(PG[k][1])+PG[k][0]+'</button>'}).join('')+'</div>'+SEG+'</div></div>';
 document.body.appendChild(I);
@@ -3445,7 +3510,7 @@ function scan(){if(!cg||Date.now()<ign)return;var t='';Q('.gmsg,.gbig',gb).forEa
  if(win){lw=Date.now();burst(22);xp(8);pop('+8 XP');try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}}
  else if(lose){lw=Date.now();gb.classList.remove('kz-shake');void gb.offsetWidth;gb.classList.add('kz-shake');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
 strip();K.rg();
-/* ===== FIVERUN AI ===== */
+/* ===== Fiverun ===== */
 function inl(el,t){t.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\))/).forEach(function(x){if(!x)return;var n,m;
  if(x[0]==='`'&&x.length>2){n=document.createElement('code');n.className='ic2';n.textContent=x.slice(1,-1)}
  else if(x.indexOf('**')===0&&x.length>4){n=document.createElement('b');n.textContent=x.slice(2,-2)}
@@ -3503,6 +3568,187 @@ cl.addEventListener('scroll',pos,{passive:true});addEventListener('resize',pos);
 })();
 </script>
 
+
+
+<script id="anim-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+if(!$('p-anim'))return;
+
+/* ---------- runtime yang jalan di dalam iframe ter-sandbox ---------- */
+var RUNTIME = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>'+
+'(function(){var cv=document.getElementById("c"),ctx=cv.getContext("2d"),fn=null,W=720,H=1280,DUR=10,raf=0,t0=0,recording=false,rec=null,chunks=[],mime="";'+
+'var clamp=function(x,a,b){return Math.min(b,Math.max(a,x))},lerp=function(a,b,t){return a+(b-a)*t},'+
+'easeOut=function(t){t=clamp(t,0,1);return 1-Math.pow(1-t,3)},easeInOut=function(t){t=clamp(t,0,1);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2},'+
+'easeBack=function(t){t=clamp(t,0,1);var c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)},'+
+'rnd=function(s){var x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};'+
+'function post(m){parent.postMessage(m,"*")}'+
+'function frame(t){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.restore();ctx.save();fn(ctx,t,W,H);ctx.restore()}'+
+'function loop(now){var t=(now-t0)/1000;'+
+' if(recording){if(t>=DUR){try{frame(DUR-.001)}catch(e){}finishRec();return}}else{t=t%DUR}'+
+' try{frame(t)}catch(e){post({type:"err",msg:String(e&&e.message||e)});return}'+
+' raf=requestAnimationFrame(loop)}'+
+'function play(){cancelAnimationFrame(raf);recording=false;t0=performance.now();raf=requestAnimationFrame(loop)}'+
+'function pickMime(){var c=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];for(var i=0;i<c.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(c[i]))return c[i]}catch(e){}}return ""}'+
+'function startRec(){if(!window.MediaRecorder||!cv.captureStream){post({type:"err",msg:"Browser ini tidak mendukung perekaman video."});return}'+
+' cancelAnimationFrame(raf);mime=pickMime();chunks=[];'+
+' try{var st=cv.captureStream(30);rec=new MediaRecorder(st,mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000})}catch(e){post({type:"err",msg:"Gagal memulai rekaman: "+e.message});play();return}'+
+' rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};'+
+' rec.onstop=function(){var type=(rec.mimeType||mime||"video/webm").split(";")[0];post({type:"done",blob:new Blob(chunks,{type:type}),mime:type});setTimeout(play,200)};'+
+' recording=true;try{frame(0)}catch(e){post({type:"err",msg:String(e.message||e)});recording=false;play();return}'+
+' rec.start(250);t0=performance.now();raf=requestAnimationFrame(loop);post({type:"rec"})}'+
+'function finishRec(){recording=false;setTimeout(function(){try{rec.stop()}catch(e){post({type:"err",msg:"Gagal menghentikan rekaman."});play()}},150)}'+
+'function load(m){cancelAnimationFrame(raf);recording=false;W=m.w;H=m.h;DUR=m.dur;cv.width=W;cv.height=H;'+
+' try{fn=(new Function("clamp","lerp","easeOut","easeInOut","easeBack","rnd",m.code+"\\n;return (typeof draw===\\"function\\")?draw:null;"))(clamp,lerp,easeOut,easeInOut,easeBack,rnd);'+
+'  if(!fn)throw new Error("Fungsi draw(ctx,t,W,H) tidak ditemukan");frame(0)}catch(e){fn=null;post({type:"err",msg:String(e&&e.message||e)});return}'+
+' post({type:"ready"});play()}'+
+'addEventListener("message",function(e){var m=e.data||{};if(m.cmd==="load")load(m);else if(m.cmd==="play"&&fn)play();else if(m.cmd==="rec"&&fn)startRec()});'+
+'post({type:"boot"})})();'+
+'<\/script></body></html>';
+
+var frame=$('anFrame'),st=$('anSt'),curCode='',curW=720,curH=1280,curDur=10,busy=false,ready=false,lastUrl='';
+frame.srcdoc=RUNTIME;
+
+function status(msg,cls,spin){st.className='an-st on'+(cls?' '+cls:'');st.innerHTML=(spin?'<span class="spin"></span>':'')+'<span></span>';st.lastChild.textContent=msg}
+function hideStatus(){st.className='an-st'}
+function dims(){var r=$('anRatio').value;return r==='16:9'?[1280,720]:r==='1:1'?[1080,1080]:[720,1280]}
+function setBox(w,h){var b=$('anBox');b.style.setProperty('--ar',w+'/'+h);b.style.setProperty('--arn',(w/h).toFixed(4))}
+function enable(on){['anPlay','anRevB','anRec'].forEach(function(i){$(i).disabled=!on})}
+
+var booted=false,pending=null;
+function runCode(code,w,h,dur){
+  curCode=code;curW=w;curH=h;curDur=dur;ready=false;enable(false);setBox(w,h);$('anCode').value=code;
+  var m={cmd:'load',code:code,w:w,h:h,dur:dur};
+  if(booted)frame.contentWindow.postMessage(m,'*');else pending=m;
+}
+window.addEventListener('message',function(e){
+  if(e.source!==frame.contentWindow)return;
+  var m=e.data||{};
+  if(m.type==='boot'){booted=true;if(pending){frame.contentWindow.postMessage(pending,'*');pending=null}}
+  else if(m.type==='ready'){ready=true;enable(canUse())}
+  else if(m.type==='err'){ready=false;enable(false);$('anRec').textContent='Rekam & unduh video';status('Kode animasi error: '+m.msg+' (edit kode atau buat ulang)','err')}
+  else if(m.type==='rec'){status('Merekam '+curDur+' detik... jangan tutup/pindah tab dulu','',true);$('anRec').disabled=true;$('anPlay').disabled=true;$('anRevB').disabled=true}
+  else if(m.type==='done'){
+    $('anPlay').disabled=false;$('anRevB').disabled=false;$('anRec').disabled=false;
+    if(!m.blob||!m.blob.size){status('Rekaman kosong, coba lagi.','err');return}
+    if(lastUrl)URL.revokeObjectURL(lastUrl);
+    lastUrl=URL.createObjectURL(m.blob);
+    var ext=/mp4/.test(m.mime)?'mp4':'webm',name='animasi-kalzy-'+Date.now()+'.'+ext,o=$('anOut');
+    o.innerHTML='<video controls playsinline loop></video><a download="'+name+'">Unduh .'+ext+'</a><small></small>';
+    o.querySelector('video').src=lastUrl;o.querySelector('a').href=lastUrl;
+    o.querySelector('small').textContent=ext==='mp4'?'Format MP4, siap diposting.':'Format WebM (browser ini belum bisa langsung MP4). Convert ke MP4 lewat CapCut / HandBrake / converter online sebelum upload.';
+    o.classList.add('on');status('Rekaman selesai!','ok');o.scrollIntoView({behavior:'smooth',block:'center'})}
+});
+
+/* ---------- AI ---------- */
+var STY={
+ brutal:'neo-brutalist look: bold black outlines, hard offset shadows, flat colors (#ffe500 yellow, #ff3d8b pink, #2f6bff blue, #22e07a green, black, off-white #f2efe6), heavy font "Archivo Black"',
+ neon:'dark background (#0a0a14), glowing neon strokes and text (cyan #00f0ff, magenta #ff2bd6, lime), use shadowBlur for glow',
+ gold:'premium look: deep black/navy background, gold gradients (#f5d06f to #b8860b), subtle sparkles, elegant serif or bold sans text',
+ clean:'minimal clean look: light background, one accent color, lots of whitespace, smooth subtle motion'
+};
+var SYS='You are an expert creative coder who writes HTML5 canvas 2D animations. '+
+'Reply with ONE fenced ```js code block and at most one short sentence after it. No other prose. '+
+'The code must define exactly: function draw(ctx, t, W, H){...} where t = seconds since start (0..DUR), W/H = canvas size in pixels. '+
+'Rules: draw() is called every frame with a FRESH cleared canvas, so repaint the whole scene (including the background) each call. '+
+'The animation must be a pure deterministic function of t (no accumulated state, no Math.random; use rnd(seed) which returns a stable 0..1 value). '+
+'Scale everything relative to W and H (e.g. const u=Math.min(W,H)/100) so it works for any ratio. Keep important content inside a safe margin of 6%. '+
+'Make it feel produced: staged timeline across the whole duration (intro, main moment, outro), easing, layered motion, particles/sparkles via rnd(). '+
+'Helpers available globally: clamp(x,a,b), lerp(a,b,t), easeOut(t), easeInOut(t), easeBack(t) (all t are 0..1), rnd(seed). '+
+'Allowed: canvas 2D API only, fillText with fonts "Archivo Black", "Space Mono", sans-serif. '+
+'Forbidden: DOM access, fetch/network, images, external resources, eval, timers, requestAnimationFrame, import. '+
+'On-screen text must be copied EXACTLY as the user wrote it (keep language and spelling). The code must run without errors.';
+
+function extractCode(r){
+  var m=/```(?:js|javascript)?\s*\n([\s\S]*?)```/i.exec(r||'');
+  var c=m?m[1]:(r||'');
+  return /function\s+draw\s*\(/.test(c)?c.trim():'';
+}
+function quoted(s){var m=/["'“‘]([^"'”’]{2,40})["'”’]/.exec(s);return m?m[1]:null}
+function fallback(txt){
+  var t=(quoted(txt)||(txt||'').split(/[,.\n]/)[0]||'KALZY').trim().slice(0,28).toUpperCase();
+  return 'var TXT='+JSON.stringify(t)+';\nfunction draw(ctx,t,W,H){var u=Math.min(W,H)/100,D='+curDurSafe()+';\n'+
+  'ctx.fillStyle="#ffe500";ctx.fillRect(0,0,W,H);\n'+
+  'for(var i=0;i<14;i++){var p=(t*.12+rnd(i))%1;ctx.fillStyle=i%2?"#ff3d8b":"#2f6bff";ctx.globalAlpha=.85;var s=u*(6+rnd(i+9)*10);ctx.fillRect(rnd(i+3)*W-s/2,H-p*(H+s*2)+s,s,s);}ctx.globalAlpha=1;\n'+
+  'var a=easeBack(t/1.2),o=clamp(1-(t-(D-1))/1,0,1);ctx.save();ctx.globalAlpha=o;ctx.translate(W/2,H/2);ctx.scale(a,a);ctx.rotate(-.05);\n'+
+  'ctx.font=(u*13)+"px \'Archivo Black\',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";\n'+
+  'var w=Math.min(ctx.measureText(TXT).width+u*8,W*.92);ctx.fillStyle="#000";ctx.fillRect(-w/2+u*1.6,-u*10+u*1.6,w,u*20);ctx.fillStyle="#fff";ctx.fillRect(-w/2,-u*10,w,u*20);ctx.strokeStyle="#000";ctx.lineWidth=u*.9;ctx.strokeRect(-w/2,-u*10,w,u*20);\n'+
+  'ctx.fillStyle="#000";ctx.fillText(TXT,0,0,w-u*4);ctx.restore();}';
+}
+function curDurSafe(){return +$('anDur').value||10}
+
+function buildUser(desc,w,h,dur){
+  return 'Canvas: '+w+'x'+h+' px. DUR = '+dur+' seconds (animation loops after DUR). Style: '+STY[$('anStyle').value]+'.\nAnimation request:\n'+desc;
+}
+async function ask(messages){
+  var tries=[ 'smart','' ],last;
+  for(var i=0;i<tries.length;i++){
+    try{
+      var x=await callAI({system:SYS,role:apiRole(),user:user,model:tries[i],feature:'anim',messages:messages});
+      if(x.r.ok&&x.d&&x.d.reply)return x.d.reply;
+      last=new Error((x.d&&x.d.message)||'AI belum aktif.');
+    }catch(e){last=e}
+  }
+  throw last;
+}
+var hist=[];
+async function generate(desc,isRev){
+  if(!canUse()){status(lockMsg(),'err');refreshLock();return}
+  if(busy)return;
+  desc=(desc||'').trim();
+  if(!desc){status('Tulis dulu deskripsi animasinya.','err');return}
+  busy=true;$('anGo').disabled=true;$('anRevGo').disabled=true;
+  var d=dims(),dur=curDurSafe();
+  $('anOut').classList.remove('on');
+  status(isRev?'Nyxara lagi merevisi animasi':'Nyxara lagi bikin animasi (bisa 10-40 detik)','',true);
+  try{
+    var msgs;
+    if(isRev&&curCode){msgs=[{role:'user',content:'Here is the current animation code:\n```js\n'+curCode+'\n```\nCanvas: '+curW+'x'+curH+', DUR='+curDur+'. Apply this change and return the full updated code:\n'+desc}]}
+    else msgs=[{role:'user',content:buildUser(desc,d[0],d[1],dur)}];
+    var reply=await ask(msgs),code=extractCode(reply);
+    if(!code){var r2=await ask(msgs.concat([{role:'assistant',content:reply},{role:'user',content:'Return ONLY a ```js block defining function draw(ctx,t,W,H).'}]));code=extractCode(r2)}
+    if(!code)throw new Error('Jawaban AI tidak berisi kode animasi.');
+    if(isRev)runCode(code,curW,curH,curDur);else runCode(code,d[0],d[1],dur);
+    status('Selesai! Cek preview, lalu tekan "Rekam & unduh video".','ok');
+  }catch(e){
+    if(!isRev){runCode(fallback(desc),d[0],d[1],dur);status('AI lagi tidak bisa dihubungi ('+(e&&e.message||'error')+'). Dipakai template bawaan dulu, teksnya dari deskripsimu.','err')}
+    else status('Revisi gagal: '+(e&&e.message||'error'),'err');
+  }
+  busy=false;refreshLock();
+}
+
+/* ---------- akses role: VVIP ke atas ---------- */
+function canUse(){try{return rank(role)>=1}catch(e){return false}}
+function lockMsg(){return user?('Nyxara (AI animasi) khusus VVIP ke atas (VVIP, ???, DEV, OWNER). Role kamu sekarang: '+(role?RL():'FREE')+'. Punya kode? Tukar lewat tombol Redeem di menu.'):'Login dulu ya. Nyxara (AI animasi) khusus VVIP ke atas.'}
+function refreshLock(){var ok=canUse(),l=$('anLock');l.className='an-lock'+(ok?'':' on');l.textContent=ok?'':lockMsg();
+  $('anGo').disabled=!ok||busy;$('anRun').disabled=!ok;$('anPrompt').disabled=!ok;$('anRevGo').disabled=!ok||busy;
+  if(!ok)enable(false);else if(ready)enable(true)}
+var _sw=window.showWho;if(typeof _sw==='function'){window.showWho=function(){var r=_sw.apply(this,arguments);try{refreshLock()}catch(e){}return r}}
+$('navlist').addEventListener('click',function(e){if(e.target.closest('[data-p="anim"]'))refreshLock()});
+
+/* ---------- tombol ---------- */
+$('anGo').onclick=function(){generate($('anPrompt').value,false)};
+$('anPlay').onclick=function(){if(ready)frame.contentWindow.postMessage({cmd:'play'},'*')};
+$('anRec').onclick=function(){if(!canUse()){status(lockMsg(),'err');return}if(!ready)return;status('Menyiapkan rekaman...','',true);frame.contentWindow.postMessage({cmd:'rec'},'*')};
+$('anRevB').onclick=function(){var w=$('anRevW');w.style.display=w.style.display==='none'?'block':'none';if(w.style.display==='block')$('anRev').focus()};
+$('anRevGo').onclick=function(){generate($('anRev').value,true);$('anRev').value=''};
+$('anRun').onclick=function(){if(!canUse()){status(lockMsg(),'err');return}var c=$('anCode').value;if(!/function\s+draw\s*\(/.test(c)){status('Kode harus punya function draw(ctx,t,W,H).','err');return}var d=dims();runCode(c,curCode?curW:d[0],curCode?curH:d[1],curCode?curDur:curDurSafe());status('Kode dijalankan.','ok')};
+$('anRatio').onchange=$('anDur').onchange=function(){var d=dims();if(!curCode)setBox(d[0],d[1])};
+$('animMenu').onclick=function(){if(typeof openSidebar==='function')openSidebar()};
+var EX=['Piala emas muncul berkilau, teks "JUARA II" masuk dari bawah','Intro channel: logo "KALZY" membal dengan confetti','Countdown 3-2-1 lalu teks "GRAND OPENING" meledak','Quote "Posting itu personal branding" muncul per kata, gaya neon'];
+EX.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t.length>34?t.slice(0,32)+'…':t;b.onclick=function(){$('anPrompt').value=t};$('anEx').appendChild(b)});
+setBox(720,1280);refreshLock();
+
+/* pilihan AI di halaman chat: Fiverun (semua) / Nyxara (VVIP ke atas, animasi) */
+var who=$('aiWho');
+if(who){who.onchange=function(){
+  if(who.value!=='nyxara')return;
+  who.value='fiverun';
+  if(canUse()){if(typeof goTab==='function')goTab('anim')}
+  else{var d=addMsg('ai',lockMsg());try{d.scrollIntoView({block:'end'})}catch(e){}}
+}}
+})();
+</script>
 
 </body>
 </html>
