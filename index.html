@@ -592,6 +592,32 @@ canvas.gcanvas{max-width:100%;height:auto;touch-action:none}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#000;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
 @media(prefers-reduced-motion:reduce){.kz-pre{opacity:1;filter:none;transform:none}#kzVeil,#kzProg{display:none}}
 </style><script>try{var h=document.documentElement,m=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';h.dataset.ui=localStorage.kz_ui||'brut';h.dataset.mode=localStorage.kz_mode||m}catch(e){}</script>
+<style id="kz-landscape-fix">
+/* Perbaikan tampilan landscape HP / mode desktop (layar lebar tapi pendek). Hanya aktif di layar pendek, tidak mengubah tampilan portrait. */
+@media (orientation:landscape) and (max-height:520px){
+ /* area aman notch kiri/kanan */
+ .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+ .pane.full.on{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+ .mu-np{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+ .cx-full .cx-in,.cx-full .cx-hd{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+ /* sidebar bisa discroll kalau layar pendek */
+ .sidebar{overflow-y:auto;gap:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .navlist{gap:8px}
+ /* popup/modal tidak terpotong, bisa discroll */
+ .ov{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px))}
+ .ov>.md{margin:auto}
+ .cx-ov{overflow-y:auto}
+ /* papan catur: ukuran ikut tinggi layar landscape, bukan angka portrait (bisa jadi negatif) */
+ .chx .cboard,.chx .chbar{max-width:min(88vw,calc(100vh - 130px))}
+ /* gambar/kanvas pemutar & editor tidak melebihi tinggi layar */
+ .mu-cv{max-width:min(100%,calc(100vh - 190px))}
+ .mu-cv.v{max-width:min(100%,calc((100vh - 190px)*16/9))}
+ .po-cv canvas{max-height:calc(100vh - 150px)}
+ /* judul tidak terlalu raksasa di layar pendek */
+ h1{font-size:clamp(34px,7vw,52px)}
+ .top{margin-bottom:12px}.topbar{margin-bottom:14px}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -3263,6 +3289,21 @@ showLogin();
   };
  })();
 
+ /* ---- jembatan untuk chat: @ai play lagu <judul> ---- */
+ window.kzMusic={
+  find:function(t){
+   if(!hasKey()) return Promise.reject(new Error('nokey'));
+   var u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=5&q='+encodeURIComponent(t)+'&key='+encodeURIComponent(YT_KEY);
+   function get(x){ return fetch(x).then(function(r){return r.json()}).then(function(d){ if(d.error) throw new Error(d.error.message||'api'); return (d.items||[])[0]||null; }); }
+   return get(u+'&videoCategoryId=10').then(function(it){ return it||get(u); }).then(function(x){
+    return x?{id:x.id.videoId,t:dec(x.snippet.title),c:dec(x.snippet.channelTitle),th:thumb(x.snippet)}:null;
+   });
+  },
+  play:function(s){ q=[s]; errs=0; play(0); },
+  now:function(){ return cs()||null; },
+  toggle:function(){ if(ready&&cs()) pl.getPlayerState()===1?pl.pauseVideo():pl.playVideo(); }
+ };
+
  render(); popular();
 })();
 </script>
@@ -3828,6 +3869,7 @@ if(who){who.onchange=function(){
 .cxm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cxm.hold{outline:3px solid var(--pk)}
 .cxm .stk{display:block;width:150px;height:150px;object-fit:contain;background:#eee}
+.cxm .cx-song{display:flex;align-items:center;gap:8px;min-width:210px}.cx-song img{width:56px;height:56px;object-fit:cover;border:2px solid #000;flex:none;background:#ddd}.cx-song span{flex:1;min-width:0;font-size:12px;font-weight:700;word-break:break-word}.cx-song button{flex:none;background:var(--yl);color:#000;border:2px solid #000;font:700 12px 'Space Mono',monospace;padding:8px 10px;box-shadow:2px 2px 0 #000}
 .cx-ch{display:flex;align-items:center;gap:10px;background:#fff;color:#000;border:3px solid var(--bk);padding:8px 10px;margin:0 0 8px;cursor:pointer;font-weight:700}
 .cx-ch .av{width:46px;height:46px;border-radius:50%;border:3px solid #000;background:var(--yl);color:#000;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700;overflow:hidden}
 .cx-ch .mid{flex:1;min-width:0}.cx-ch .mid b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
@@ -3894,6 +3936,7 @@ const BOT_DB_JSON="{\"ai\":[[\"addai\",\"Fitur addai\"],[\"delai\",\"Fitur addai
 const BOT_ON=new Set(['menu','promote','demote','kick','ban','unban','tagall','admins','info','link','setname','brat','bratgreen','bratblack','brat2','ping','waktu','owner']);
 let botDb=null;
 function getBotDb(){if(!botDb){const d=JSON.parse(BOT_DB_JSON);botDb=Object.assign({aktif:[['menu','Daftar perintah (ini)'],['promote','Jadikan admin: .promote @user'],['demote','Cabut admin: .demote @user'],['kick','Keluarkan anggota: .kick @user'],['ban','Ban dari grup: .ban @user'],['unban','Buka ban: .unban @user'],['tagall','Tag semua anggota'],['admins','Daftar admin grup'],['info','Info grup'],['link','Kode undangan (admin)'],['setname','Ganti nama grup'],['brat','Stiker brat [putih|hitam|hijau] [blur0-3] teks'],['bratgreen','Stiker brat hijau'],['bratblack','Stiker brat hitam'],['brat2','Stiker brat hijau (alias)'],['ping','Cek bot aktif'],['waktu','Tanggal dan jam'],['owner','Owner web']]},d)}return botDb}
+const SONG_RE=/^\[\[lagu:([A-Za-z0-9_-]{11})\]\] ([\s\S]{1,220})$/;
 const BRAT_RE=/^\[\[brat:(white|black|green):([0-3])\]\] ([\s\S]{1,100})$/;
 const bratCache=new Map();
 let bratFont=null;
@@ -3988,6 +4031,16 @@ async function botRun(line,ctx){
  const db=getBotDb(),known=Object.keys(db).some(k=>db[k].some(r=>r[0]===cmd));
  return{t:known?'.'+cmd+' ada di menu VANXONE tapi belum aktif di web (butuh server). Ketik .menu untuk yang aktif.':'Perintah ".'+cmd+'" tidak ada. Ketik .menu untuk daftar.'};
 }
+function songCard(t,id,label){
+ const i=label.lastIndexOf(' · '),ti=i>0?label.slice(0,i):label,ch=i>0?label.slice(i+3):'';
+ const c=document.createElement('div'),im=document.createElement('img'),n=document.createElement('span'),b=document.createElement('button');
+ c.className='cx-song';im.alt='';im.loading='lazy';im.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';
+ n.textContent=label;b.type='button';b.textContent='Putar';
+ const mk=()=>({id,t:ti,c:ch,th:im.src});
+ b.onclick=e=>{e.stopPropagation();const M=window.kzMusic;if(!M)return toast('Pemutar musik belum siap');const cur=M.now();if(cur&&cur.id===id)M.toggle();else M.play(mk())};
+ b.onpointerdown=e=>e.stopPropagation();
+ c.append(im,n,b);t.append(c);
+}
 function mentionText(t,text,names){
  const re=/@([A-Za-z0-9_.-]+)/g;let last=0,m;text=String(text==null?'':text);const me=String(user||'').toLowerCase();
  while((m=re.exec(text))){const k=m[1].toLowerCase();if(k!=='ai'&&!names.has(k))continue;
@@ -4043,8 +4096,9 @@ function mountChat(col,delAll,hd,cr){
     if(rs.length){const c=document.createElement('span');c.className='rl';c.textContent=rs.map(x=>x==='khusus'?(pf.title||'KHUSUS'):ROLE_NAME[x]).join(' + ');n.append(c)}el.append(n)}
    if(m.reply){const q=document.createElement('div'),qb=document.createElement('b');q.className='q';qb.textContent=m.reply.name;q.append(qb,document.createTextNode(m.reply.text));el.append(q)}
    const t=document.createElement('span'),mt=document.createElement('span');t.className='tx';
-   const bm=BRAT_RE.exec(m.text||'');
+   const bm=BRAT_RE.exec(m.text||''),sm=SONG_RE.exec(m.text||'');
    if(bm){const im=document.createElement('img');im.className='stk';im.alt='stiker brat';t.append(im);bratImg(bm[3],bm[1],+bm[2]).then(u=>{im.src=u}).catch(()=>{t.textContent=m.text})}
+   else if(sm)songCard(t,sm[1],sm[2]);
    else mentionText(t,m.text,nameSet);
    mt.className='mt';mt.textContent=hm(ms)+' ';if(me){const k=document.createElement('span');k.dataset.ms=ms;k.dataset.p=d.metadata.hasPendingWrites?'1':'';paintTk(k);mt.append(k)}
    el.append(t,mt);el.onclick=()=>{if(el._lp){el._lp=0;return}setRep(BRAT_RE.test(m.text||'')?{...m,text:'[Stiker brat]'}:m)};
@@ -4071,6 +4125,14 @@ function mountChat(col,delAll,hd,cr){
    await post({t:txt.slice(0,1900),r:{name:user,text:(q||'').slice(0,80)},b:'ai'})}
   catch(e){await post({t:'Fiverun gagal menjawab ('+(e&&e.name==='AbortError'?'timeout':'koneksi')+').',b:'ai'})}
  };
+ const SONG_CMD=/(?:^|\s)@ai\s+(?:tolong\s+)?(?:play|putar|putarkan|puter|setel|stel)\s+(?:lagu\s+|musik\s+|song\s+)?(\S[\s\S]{0,99})$/i;
+ const playSong=async title=>{
+  const M=window.kzMusic;if(!M)return post({t:'Pemutar musik belum siap, coba lagi sebentar.',b:'ai'});
+  let s;try{s=await M.find(title)}catch(e){return post({t:e&&e.message==='nokey'?'API key YouTube belum diisi. Isi dulu di menu Musik.':'Gagal cari lagu (koneksi atau kuota API YouTube).',b:'ai'})}
+  if(!s)return post({t:'Lagu "'+title.slice(0,60)+'" nggak ketemu.',b:'ai'});
+  const cl=x=>String(x||'').replace(/\[\[|\]\]|[\r\n]+/g,' ').trim();
+  if(await post({t:'[[lagu:'+s.id+']] '+cl(s.t).slice(0,120)+' · '+cl(s.c).slice(0,60),b:'ai'}))M.play(s)
+ };
  const mnEl=$('cxMn'),hideMn=()=>{mnEl.style.display='none';mnEl.innerHTML=''};
  const cands=()=>{const g=hd.grp&&hd.grp();let names=[];if(g&&g.names)names=g.members.map(m=>g.names[m]).filter(Boolean);else if(hd.mode!=='dm')names=Object.values(U).map(u=>u.name).filter(Boolean);
   return [{n:'ai',d:'Fiverun AI'},...[...new Set(names)].filter(n=>n.toLowerCase()!==String(user).toLowerCase()).map(n=>({n,d:''}))]};
@@ -4083,6 +4145,7 @@ function mountChat(col,delAll,hd,cr){
   const mm=/^\.(menu|help|allmenu)(?:\s+(\S+))?$/i.exec(t);if(isG&&mm){$('cxT').value='';botMenu((mm[2]||'').toLowerCase());return}
   $('cxT').value='';const r=rep;setRep(null);
   if(!await post({t,r}))return;
+  {const pm=SONG_CMD.exec(t);if(pm){playSong(pm[1].trim());return}}
   if(isG&&t[0]==='.'&&t.length>1){let out;try{out=await botRun(t,{g:hd.grp(),ref:hd.gref})}catch(e){out={t:'xxbot gagal: '+(e.message||e)}}if(out&&out.t)await post({t:out.t,b:'xxbot'})}
   if(/(^|\s)@ai(\s|$|[,.!?])/i.test(t))askAI(t,r)};
  $('cxS').onclick=send;$('cxT').oninput=showMn;$('cxT').onkeydown=e=>{if(e.key==='Enter')send()};
