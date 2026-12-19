@@ -2317,7 +2317,7 @@ $('psave').onclick=()=>{
 };
 $('plogout').onclick=()=>{ if(!confirm('Keluar dari @'+user+'?')) return; $('pov').classList.remove('on'); kzLogout(); };
 $('ppBtn').onclick=()=>$('ppFile').click();
-$('ppDel').onclick=()=>{ try{ localStorage.removeItem(PPK); }catch(e){} renderProfileCard(); };
+$('ppDel').onclick=()=>{ try{ localStorage.removeItem(PPK); }catch(e){} renderProfileCard(); try{ dispatchEvent(new Event('kz-pp')); }catch(e){} };
 $('ppFile').onchange=e=>{
  const f=e.target.files[0]; e.target.value=''; if(!f) return;
  if(!/^image\//.test(f.type)){ toast('Pilih file gambar'); return; }
@@ -2325,7 +2325,7 @@ $('ppFile').onchange=e=>{
   const c=document.createElement('canvas'); c.width=c.height=160; const m=Math.min(im.width,im.height);
   c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);
   try{ localStorage.setItem(PPK,c.toDataURL('image/jpeg',.82)); }catch(e){ toast('Gagal simpan foto'); return; }
-  renderProfileCard(); toast('Foto diganti'); }; im.onerror=()=>toast('Gambar tidak valid'); im.src=fr.result; };
+  renderProfileCard(); toast('Foto diganti'); try{ dispatchEvent(new Event('kz-pp')); }catch(e){} }; im.onerror=()=>toast('Gambar tidak valid'); im.src=fr.result; };
  fr.readAsDataURL(f);
 };
 
@@ -3301,7 +3301,8 @@ showLogin();
   },
   play:function(s){ q=[s]; errs=0; play(0); },
   now:function(){ return cs()||null; },
-  toggle:function(){ if(ready&&cs()) pl.getPlayerState()===1?pl.pauseVideo():pl.playVideo(); }
+  toggle:function(){ if(ready&&cs()) pl.getPlayerState()===1?pl.pauseVideo():pl.playVideo(); },
+  stop:function(){ try{ if(ready&&pl) pl.pauseVideo(); }catch(e){} try{ if(typeof au!=='undefined') au.pause(); }catch(e){} }
  };
 
  render(); popular();
@@ -3868,6 +3869,7 @@ if(who){who.onchange=function(){
 .cx-sv .pg.go{width:100%;transition:width 6s linear}
 .cxm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cxm.hold{outline:3px solid var(--pk)}
+.cxm .pp{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #000;background:var(--yl) center/cover;vertical-align:-5px;margin-right:5px;font-size:10px;line-height:14px;text-align:center;color:#000;overflow:hidden}
 .cxm .stk{display:block;width:150px;height:150px;object-fit:contain;background:#eee}
 .cxm .cx-song{display:flex;align-items:center;gap:8px;min-width:210px}.cx-song img{width:56px;height:56px;object-fit:cover;border:2px solid #000;flex:none;background:#ddd}.cx-song span{flex:1;min-width:0;font-size:12px;font-weight:700;word-break:break-word}.cx-song button{flex:none;background:var(--yl);color:#000;border:2px solid #000;font:700 12px 'Space Mono',monospace;padding:8px 10px;box-shadow:2px 2px 0 #000}
 .cx-ch{display:flex;align-items:center;gap:10px;background:#fff;color:#000;border:3px solid var(--bk);padding:8px 10px;margin:0 0 8px;cursor:pointer;font-weight:700}
@@ -3907,7 +3909,7 @@ async function openChat(){
   try{isAdm=(await F.getDoc(F.doc(db,'admins',uid))).exists();window.__adErr=''}catch(e){isAdm=false;window.__adErr=e.code||e.message}
   if(!started){started=true;watchStories()}startChats();
   if(!uStarted){uStarted=true;F.onSnapshot(F.query(F.collection(db,'users'),F.limit(500)),s=>{s.docChanges().forEach(c=>{U[c.doc.id]=c.doc.data()});uRes();if(dmDraw)dmDraw()},()=>uRes())}
-  F.setDoc(F.doc(db,'users',uid),{name:user},{merge:true}).catch(()=>{});ensureKeys().catch(()=>{});
+  F.setDoc(F.doc(db,'users',uid),{name:user},{merge:true}).catch(()=>{});syncPP();ensureKeys().catch(()=>{});
   render();
  }catch(e){B().innerHTML='<div class="cx-empty">Gagal memuat Firestore ('+(e.code||e.message)+')</div>'}
 }
@@ -3937,6 +3939,17 @@ const BOT_ON=new Set(['menu','promote','demote','kick','ban','unban','tagall','a
 let botDb=null;
 function getBotDb(){if(!botDb){const d=JSON.parse(BOT_DB_JSON);botDb=Object.assign({aktif:[['menu','Daftar perintah (ini)'],['promote','Jadikan admin: .promote @user'],['demote','Cabut admin: .demote @user'],['kick','Keluarkan anggota: .kick @user'],['ban','Ban dari grup: .ban @user'],['unban','Buka ban: .unban @user'],['tagall','Tag semua anggota'],['admins','Daftar admin grup'],['info','Info grup'],['link','Kode undangan (admin)'],['setname','Ganti nama grup'],['brat','Stiker brat [putih|hitam|hijau] [blur0-3] teks'],['bratgreen','Stiker brat hijau'],['bratblack','Stiker brat hitam'],['brat2','Stiker brat hijau (alias)'],['ping','Cek bot aktif'],['waktu','Tanggal dan jam'],['owner','Owner web']]},d)}return botDb}
 const SONG_RE=/^\[\[lagu:([A-Za-z0-9_-]{11})\]\] ([\s\S]{1,220})$/;
+const PPRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+function ppEl(pf,name){const e=document.createElement('span');e.className='pp';const pc=pf&&pf.pic;if(typeof pc==='string'&&pc.length<40000&&PPRE.test(pc))e.style.backgroundImage='url("'+pc+'")';else e.textContent=(name||'?')[0].toUpperCase();return e}
+function userAv(u){const a=document.createElement('div');a.className='av';const pc=u&&u.pic;if(typeof pc==='string'&&pc.length<40000&&PPRE.test(pc)){a.style.cssText='background-image:url("'+pc+'");background-size:cover;background-position:center'}else a.textContent=((u&&u.name)||'?')[0].toUpperCase();return a}
+const shrinkPP=src=>new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(im,0,0,96,96);let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>30000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d.length>35000?'':d)};im.onerror=()=>res('');im.src=src});
+async function syncPP(){
+ if(!F||!db||!uid)return;const p=typeof getPP==='function'?getPP():'',K='kz_pps_'+uid;
+ try{if(!p){if(localStorage.getItem(K)==='none')return;await F.setDoc(F.doc(db,'users',uid),{pic:F.deleteField()},{merge:true});localStorage.setItem(K,'none');return}
+  const d=await shrinkPP(p);if(!d)return;const sig=d.length+':'+d.slice(-40);if(localStorage.getItem(K)===sig)return;
+  await F.setDoc(F.doc(db,'users',uid),{pic:d},{merge:true});localStorage.setItem(K,sig)}catch(e){}
+}
+addEventListener('kz-pp',syncPP);
 const BRAT_RE=/^\[\[brat:(white|black|green):([0-3])\]\] ([\s\S]{1,100})$/;
 const bratCache=new Map();
 let bratFont=null;
@@ -4091,7 +4104,7 @@ function mountChat(col,delAll,hd,cr){
    if(dl!==ld){const x=document.createElement('div');x.className='cx-day';x.textContent=dl;log.append(x);ld=dl;lu=''}
    const el=document.createElement('div'),cont=lu===(m.bot?'bot:'+m.uid:m.uid);el.className='cxm'+(me?' me':'')+(cont?' cont':'')+(m.bot?' bt':'');if(ms>newest)newest=ms;
    const pf=m.bot?{}:(U[m.uid]||{}),rs=(pf.role?String(pf.role).split(','):[]).filter(x=>ROLE_NAME[x]).sort((a,b)=>rank(b)-rank(a));
-   if(!cont&&(!hd.noName||m.bot)&&(!me||rs.length)){const n=document.createElement('span');n.className='nm';n.style.color=hue(m.uid||'');n.textContent=m.name||'?';if(m.bot){n.style.color='#1d9bf0';n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));const bc=document.createElement('span');bc.className='rl';bc.textContent=m.bot==='ai'?'AI':'BOT';n.append(bc)}
+   if(!cont&&(!hd.noName||m.bot)&&(!me||rs.length)){const n=document.createElement('span');n.className='nm';n.style.color=hue(m.uid||'');n.textContent=m.name||'?';if(!m.bot)n.prepend(ppEl(pf,m.name));if(m.bot){n.style.color='#1d9bf0';n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));const bc=document.createElement('span');bc.className='rl';bc.textContent=m.bot==='ai'?'AI':'BOT';n.append(bc)}
     if(rs.includes('owner'))n.insertAdjacentHTML('beforeend',vb('#e5261f'));else if(rs.includes('dev'))n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));
     if(rs.length){const c=document.createElement('span');c.className='rl';c.textContent=rs.map(x=>x==='khusus'?(pf.title||'KHUSUS'):ROLE_NAME[x]).join(' + ');n.append(c)}el.append(n)}
    if(m.reply){const q=document.createElement('div'),qb=document.createElement('b');q.className='q';qb.textContent=m.reply.name;q.append(qb,document.createTextNode(m.reply.text));el.append(q)}
@@ -4228,7 +4241,7 @@ function startChats(){
 function chRow(e){
  const r=document.createElement('div');r.className='cx-ch'+(e.unread>0?' un':'');
  const av=document.createElement('div');av.className='av';
- if(e.type==='g')paintG(av,e.pic);else if(e.type==='global')av.innerHTML=si('globe',22);else av.textContent=(e.name||'?')[0].toUpperCase();
+ if(e.type==='g')paintG(av,e.pic);else if(e.type==='global')av.innerHTML=si('globe',22);else{av.textContent=(e.name||'?')[0].toUpperCase();const pc=e.type==='dm'&&U[e.peer]&&U[e.peer].pic;if(typeof pc==='string'&&pc.length<40000&&PPRE.test(pc)){av.textContent='';av.style.cssText='background-image:url("'+pc+'");background-size:cover;background-position:center'}}
  const mid=document.createElement('div');mid.className='mid';const b=document.createElement('b');b.textContent=e.name;
  const sm=document.createElement('small');
  if(e.lastMine){const k=document.createElement('span');k.className='tk'+(e.lastRead?' ok':'');k.innerHTML=si('ck2',13);sm.append(k)}
@@ -4279,12 +4292,18 @@ function viewDMs(){
  const draw=()=>{const l=$('dmL');if(!l)return;const q=$('dmQ').value.trim().toLowerCase();l.innerHTML='';
   const r=Object.keys(U).map(id=>({id,...U[id]})).filter(u=>(u.id!==uid||isAdm)&&(u.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   if(!r.length)l.innerHTML='<div class="cx-empty">Belum ada pengguna lain.<br><br><small style="word-break:break-all;opacity:.8">UID: '+uid+'<br>Admin: '+(isAdm?'YA':'TIDAK')+(window.__adErr?'<br>Error: '+window.__adErr:'')+'</small></div>';
-  r.forEach(u=>{const w=document.createElement('div');w.className='cx-row';const n=document.createElement('b');n.textContent=(u.name||'?')+(u.role?' ['+u.role+']':'');w.append(n);
+  r.forEach(u=>{const w=document.createElement('div');w.className='cx-row';const n=document.createElement('b');n.textContent=(u.name||'?')+(u.role?' ['+u.role+']':'')+(u.banned?' [BANNED]':'');w.append(userAv(u),n);
    if(isAdm){const rb=document.createElement('button');rb.textContent='Role';rb.onclick=async()=>{
      const v=await dlg({title:'Role '+(u.name||'?'),msg:'owner, dev, mystery, vvip, khusus (pisah koma). Kosongkan untuk hapus.',input:true,def:u.role||'',ok:'Simpan'});if(v===null)return;
      const rs=v.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(rs.some(x=>!ROLE_NAME[x]))return toast('Role nggak valid');
      const d={role:rs.length?rs.join(','):F.deleteField()};if(rs.includes('khusus')){const t=await dlg({title:'Titel khusus',msg:'Contoh: JOMOK',input:true,def:u.title||'',ok:'Simpan'});if(t)d.title=t.trim().slice(0,12)}
      try{await F.setDoc(F.doc(db,'users',u.id),d,{merge:true});toast('Role disimpan')}catch(e){toast('Gagal ('+e.code+')')}};w.append(rb)}
+   if(isAdm&&u.id!==uid){const bb=document.createElement('button');bb.textContent=u.banned?'Unban':'Ban';if(!u.banned)bb.className='d';bb.onclick=async()=>{
+     try{if(u.banned){if(!await dlg({title:'Unban '+(u.name||'?')+'?',msg:'Akun bisa dipakai lagi.',ok:'Unban'}))return;
+       await F.setDoc(F.doc(db,'users',u.id),{banned:false,banReason:F.deleteField(),bannedAt:F.deleteField()},{merge:true});toast('Akun di-unban')}
+      else{const v=await dlg({title:'Ban '+(u.name||'?')+'?',msg:'Akun nggak bisa pakai fitur apa pun sampai di-unban. Alasan (opsional):',input:true,def:'',ok:'Ban',danger:true});if(v===null)return;
+       await F.setDoc(F.doc(db,'users',u.id),{banned:true,banReason:String(v||'').trim().slice(0,100),bannedAt:F.serverTimestamp()},{merge:true});toast('Akun dibekukan')}}
+     catch(e){toast('Gagal ('+(e.code||e.message)+')')}};w.append(bb)}
    if(u.id!==uid){const bt=document.createElement('button');bt.textContent='Chat';bt.onclick=()=>viewDM(u.id,u.name||'?');w.append(bt)}
    l.append(w)})};
  dmDraw=draw;draw();$('dmQ').oninput=draw;$('dmBk').onclick=()=>render();
@@ -4421,5 +4440,43 @@ function viewer(list,i){
 })();
 </script>
 
+<script id="kz-ban-js">
+/* Akun dibekukan: users/{uid}.banned === true -> seluruh aplikasi terkunci sampai admin unban */
+(function(){
+ var OV=null,unsub=null,cur='',KEY='kz_ban_';
+ function lock(on){Array.prototype.forEach.call(document.body.children,function(el){
+  if(el===OV||el.tagName==='SCRIPT')return;
+  if(on){if(!el.hasAttribute('data-kzban')&&!el.inert){el.setAttribute('data-kzban','1');el.inert=true}}
+  else if(el.hasAttribute('data-kzban')){el.inert=false;el.removeAttribute('data-kzban')}})}
+ function show(reason){
+  if(!OV){OV=document.createElement('div');OV.id='kzBan';OV.setAttribute('role','alertdialog');OV.setAttribute('aria-modal','true');
+   OV.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:#f2efe6;color:#000;font-family:"Space Mono",monospace';
+   OV.innerHTML='<div style="width:100%;max-width:380px;background:#fff;border:4px solid #000;box-shadow:10px 10px 0 #ff3b30;padding:22px;text-align:center"><div style="font:400 26px \'Archivo Black\',sans-serif;text-transform:uppercase">Akun dibekukan</div><p style="font-size:14px;font-weight:700;line-height:1.5;margin:14px 0">Akun ini tidak bisa memakai fitur apa pun sampai admin membuka pembekuan.</p><p id="kzBanR" style="font-size:13px;font-weight:700;margin:0 0 16px;word-break:break-word"></p><button id="kzBanO" type="button" style="width:100%;background:#ffe500;color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;font:700 14px \'Space Mono\',monospace;text-transform:uppercase;padding:12px;cursor:pointer">Keluar</button></div>';
+   document.body.appendChild(OV);
+   OV.querySelector('#kzBanO').onclick=function(){try{if(typeof kzLogout==='function')kzLogout();else FA.signOut(auth)}catch(e){}};}
+  OV.querySelector('#kzBanR').textContent=reason?'Alasan: '+reason:'';
+  try{window.kzMusic&&kzMusic.stop()}catch(e){}
+  try{document.querySelectorAll('audio,video').forEach(function(m){m.pause()})}catch(e){}
+  lock(true)}
+ function hide(){if(OV){OV.remove();OV=null}lock(false)}
+ fbReady.then(function(){
+  FA.onAuthStateChanged(auth,function(u){
+   if(unsub){unsub();unsub=null}
+   if(!u){cur='';hide();return}
+   cur=u.uid;
+   try{if(localStorage.getItem(KEY+u.uid)==='1')show('')}catch(e){}
+   (async function(){try{
+    var A=await import(FB_URL+'firebase-app.js'),S=await import(FB_URL+'firebase-firestore.js'),db=S.getFirestore(A.getApp());
+    if(cur!==u.uid)return;
+    unsub=S.onSnapshot(S.doc(db,'users',u.uid),function(sn){
+     var d=sn.exists()?sn.data():{};
+     if(d.banned===true){try{localStorage.setItem(KEY+u.uid,'1')}catch(e){}show(d.banReason||'')}
+     else{try{localStorage.removeItem(KEY+u.uid)}catch(e){}hide()}
+    },function(){});
+   }catch(e){}})();
+  });
+ }).catch(function(){});
+})();
+</script>
 </body>
 </html>
