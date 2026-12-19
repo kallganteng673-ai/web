@@ -714,6 +714,7 @@ canvas.gcanvas{max-width:100%;height:auto;touch-action:none}
       <input class="li" id="rin" maxlength="30" placeholder="masukkan kode" autocomplete="off" autocapitalize="off">
       <div class="lerr" id="rerr"></div><div class="lok" id="rok"></div></div>
     <div class="ma"><button id="rgo" type="button" style="background:var(--pk)"><svg class="i"><use href="#check"/></svg>Redeem</button>
+      <button id="rdev" type="button" style="display:none;background:var(--gr)"><svg class="i"><use href="#crown"/></svg>Buat link role</button>
       <button id="rclose" type="button"><svg class="i"><use href="#clock"/></svg>Tutup</button></div>
   </div>
 </div>
@@ -952,7 +953,7 @@ function sha256(str){
 }
 var CODES={"303cca888eed39c9d6ea1100e7b39b1ae908dd66543699e34d2a004df1c1bbfd":"dev","88e7babe014e0f87385715825db1471da85ca5fb1215c83b76c5b0d82171d343":"khusus","c5f4321f6924972a7c09eb1bf5991613394afbd10ed79049cd2a93c5eb2501da":"owner","9331c22362660d2edd8d56487d08235cab078c40555ff0f2330f23ec08182e4d":"mystery","53598fe1bdfc93d95f4c0564fe79a599fc9a2a9cc504e36e5e16a3a5cb4ef47b":"vvip"};
 var ROLE_NAME={owner:'OWNER',dev:'DEV',mystery:'???',vvip:'VVIP',khusus:'KHUSUS'};
-function rank(r){return{dev:5,owner:4,mystery:2,vvip:1}[r]||0}
+function rank(r){return{dev:4,owner:3,mystery:2,vvip:1}[r]||0}
 function normCode(c){return String(c).toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function hashCode(c){return sha256('kalzy|'+normCode(c))}
 var roles=[];
@@ -973,7 +974,7 @@ const OWNER = 'Kalzy & xxrakz';
 const CODE_SERVER = ''; // URL server kode (Pterodactyl), contoh https://kode.domainmu.com . Kosong = otomatis kalau web dibuka dari server kode itu sendiri
 let SRV = CODE_SERVER || (() => { try{ return localStorage.getItem('kalzy_srv') || ''; }catch(e){ return ''; } })();
 if (!SRV) fetch('/kalzy-ping').then(r => r.json()).then(j => { if (j && j.ok){ SRV = location.origin; if (user) loadQuota(); } }).catch(() => {});
-const WORKER = 'https://new-api.kallganteng673.workers.dev'; // ganti dengan URL Worker kamu
+const WORKER = 'https://kalzy-auth.kallganteng673.workers.dev'; // ganti dengan URL Worker kamu
 
 // Tools. Isi "api" dengan endpoint yang berakhiran "url=" untuk mengaktifkan.
 const TOOLS = [
@@ -2195,20 +2196,25 @@ const RKEY = 'kalzy_role';
 let role = '';
 try{ role = localStorage.getItem(RKEY) || ''; }catch(e){}
 roles = loadRole().split(',').filter(Boolean); role = topRole();
-$('rdopen').onclick = () => { closeSidebar(); $('rerr').textContent = ''; $('rok').textContent = ''; $('rin').value = ''; $('rov').classList.add('on'); setTimeout(() => $('rin').focus(), 50); };
+/* role dari link/kode bertenggat: dicabut otomatis setelah waktunya habis */
+function kzUntil(show){ try{ const j=JSON.parse(localStorage.getItem('kalzy_until')||'null'); if(!j||!j.t||Date.now()<j.t) return; localStorage.removeItem('kalzy_until'); roles=roles.filter(function(x){return x!==j.r}); role=topRole(); saveRole(roles.join(',')); if(show) showWho(); }catch(e){} }
+kzUntil(false); setInterval(function(){ kzUntil(true); },30000);
+/* link role: ?role=KODE disimpan dulu, dibuka di kotak Redeem setelah login */
+try{ const q=new URLSearchParams(location.search).get('role'); if(q&&/^[A-Za-z0-9]{6,24}$/.test(q)){ sessionStorage.setItem('kz_rl',q.toUpperCase()); history.replaceState(null,'',location.pathname+location.hash); } }catch(e){}
+function kzPendingRole(){ try{ const c=sessionStorage.getItem('kz_rl'); if(!c||!user) return; sessionStorage.removeItem('kz_rl'); $('rerr').textContent=''; $('rok').textContent=''; $('rin').value=c; $('rov').classList.add('on'); }catch(e){} }
+$('rdopen').onclick = () => { $('rdev').style.display = roles.indexOf('dev') >= 0 ? '' : 'none'; closeSidebar(); $('rerr').textContent = ''; $('rok').textContent = ''; $('rin').value = ''; $('rov').classList.add('on'); setTimeout(() => $('rin').focus(), 50); };
 $('rclose').onclick = () => $('rov').classList.remove('on');
 $('rov').addEventListener('click', e => { if (e.target === $('rov')) $('rov').classList.remove('on'); });
-function apiRole(){ return (role === 'owner' || role === 'dev') ? 'owner' : rank(role) >= 1 ? 'vvip' : ''; }
+function apiRole(){ return role === 'owner' ? 'owner' : rank(role) >= 1 ? 'vvip' : ''; }
 async function doRedeem(){
  const v = $('rin').value.trim();
  $('rerr').textContent = ''; $('rok').textContent = '';
  if (!user){ $('rov').classList.remove('on'); showLogin(); return; }
  if (!v){ $('rerr').textContent = 'Kodenya masih kosong.'; return; }
  $('rgo').disabled = true;
- let nr = (window.KZC && !KZC.legacy ? '' : (CODES[hashCode(v)] || '')); try{ if (nr) localStorage.removeItem('kalzy_rsrc'); }catch(e){}
- if (!nr && window.KZC && !KZC.legacy){ const k = await KZC.tryRedeem(v); $('rgo').disabled = false;
-  if (k === 'ok'){ $('rok').textContent = 'Berhasil! Role kamu sekarang ' + RL() + '.'; setTimeout(() => $('rov').classList.remove('on'), 1100); return; }
-  $('rerr').textContent = (k === 'none') ? 'Kode tidak valid.' : k; return; }
+ let nr = CODES[hashCode(v)] || ''; try{ if (nr) localStorage.removeItem('kalzy_rsrc'); }catch(e){}
+ let rlUntil = 0;
+ if (!nr && window.kzRL){ const x = await window.kzRL.redeem(v, topRole()); if (x && x.role){ nr = x.role; rlUntil = x.until || 0; try{ localStorage.removeItem('kalzy_rsrc'); }catch(e){} } else if (x && x.err){ $('rgo').disabled = false; $('rerr').textContent = x.err; return; } }
  if (!nr && SRV){ try{
   const r = await fetch(SRV.replace(/\/+$/,'') + '/redeem', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user, code: v, did: getDid() }), signal: AbortSignal.timeout(6000) });
   const d = await r.json().catch(() => ({}));
@@ -2222,15 +2228,17 @@ async function doRedeem(){
  $('rgo').disabled = false;
  if (!nr){ $('rerr').textContent = 'Kode tidak valid.'; return; }
  if (roles.indexOf(nr) >= 0){ $('rok').textContent = 'Kamu sudah punya role ' + RL() + '.'; return; }
- if (roles.indexOf('owner') >= 0 || roles.indexOf('dev') >= 0 || nr === 'owner') roles = roles.concat(nr);
+ if (roles.indexOf('owner') >= 0 || nr === 'owner') roles = roles.concat(nr);
  else if (!roles.length || rank(nr) > rank(role)) roles = [nr];
- else { $('rerr').textContent = 'Cuma OWNER atau DEV yang bisa multirole. Role kamu: ' + RL() + '.'; return; }
+ else { $('rerr').textContent = 'Cuma OWNER yang bisa multirole. Role kamu: ' + RL() + '.'; return; }
  if (nr === 'khusus'){ try{ if (!localStorage.getItem('kalzy_title')) localStorage.setItem('kalzy_title','JOMOK'); }catch(e){} }
+ try{ if (rlUntil) localStorage.setItem('kalzy_until',JSON.stringify({r:nr,t:rlUntil})); }catch(e){}
  role = topRole(); saveRole(roles.join(',')); showWho(); celebrate();
  $('rok').textContent = 'Berhasil! Role kamu sekarang ' + RL() + '.';
  setTimeout(() => $('rov').classList.remove('on'), 1100);
 }
 $('rgo').onclick = doRedeem;
+$('rdev').onclick = () => { $('rov').classList.remove('on'); if (window.kzRL) window.kzRL.open(); else toast('Chat belum siap'); };
 $('rin').addEventListener('keydown', e => { if (e.key === 'Enter') doRedeem(); });
 async function loadQuota(){
  if (!user) return;
@@ -2270,14 +2278,18 @@ const fbReady = (async () => {
  if (FB_CONFIG.apiKey.startsWith('ISI_')) throw new Error('config');
  const app = await import(FB_URL + 'firebase-app.js');
  FA = await import(FB_URL + 'firebase-auth.js');
- auth = FA.getAuth(app.initializeApp(FB_CONFIG));
+ const fapp = app.initializeApp(FB_CONFIG);
+ /* sesi login disimpan permanen (IndexedDB, cadangan localStorage) supaya refresh tidak minta login lagi */
+ try{ auth = FA.initializeAuth(fapp, { persistence:[FA.indexedDBLocalPersistence, FA.browserLocalPersistence, FA.browserSessionPersistence], popupRedirectResolver:FA.browserPopupRedirectResolver }); }
+ catch(e){ auth = FA.getAuth(fapp); }
+ try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
  FA.onAuthStateChanged(auth, u => {
   if (!u){ user = ''; quota = {}; try{ localStorage.removeItem(UKEY); }catch(e){} showWho(); showLogin(); return; }
   const m = u.email || '';
   user = m.endsWith(MAIL) ? m.slice(0, -MAIL.length)
    : (m.split('@')[0].toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,14) || 'user') + '.g' + u.uid.slice(0,4).toLowerCase();
   try{ localStorage.setItem(UKEY, user); }catch(e){}
-  $('lpw').value = ''; $('lov').classList.remove('on'); showWho(); loadQuota(); maybeFollow();
+  $('lpw').value = ''; $('lov').classList.remove('on'); showWho(); loadQuota(); maybeFollow(); setTimeout(kzPendingRole,700);
  });
 })();
 fbReady.catch(e => lerr(e.message === 'config' ? 'Firebase belum diisi.' : 'Gagal memuat login, cek koneksi.'));
@@ -2355,7 +2367,7 @@ var _PK={dn:'kalzy_pdn',bio:'kalzy_pbio',lk:'kalzy_plk',acc:'kalzy_pacc',ban:'ka
 function pget(k){try{return localStorage.getItem(_PK[k])||''}catch(e){return ''}}
 function pset(k,v){try{v?localStorage.setItem(_PK[k],v):localStorage.removeItem(_PK[k])}catch(e){toast('Gagal simpan')}}
 function vb(c){return '<svg class="vb" viewBox="0 0 24 24"><path fill="'+c+'" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><path d="M7.6 12.4l3 3 5.8-5.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
-function roleVb(){return roles.indexOf('dev')>=0?vb('#1d9bf0'):roles.indexOf('owner')>=0?vb('#e5261f'):''}
+function roleVb(){return roles.indexOf('owner')>=0?vb('#e5261f'):roles.indexOf('dev')>=0?vb('#1d9bf0'):''}
 const ACC=['#2f6bff','#ff3d8b','#22e07a','#ffe500','#ff8a00','#b266ff','#111111'];
 function fillSw(){ const a=pget('acc')||ACC[0]; $('psw').innerHTML=ACC.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" class="'+(a===c?'on':'')+'"></button>').join(''); }
 function renderPV(){ const b=pget('ban'),l=$('plk').value.trim(); $('pov').style.setProperty('--pa',pget('acc')||ACC[0]); $('pban').style.backgroundImage=b?'url("'+b+'")':'';
@@ -2377,20 +2389,18 @@ const EXTRA=[
  {id:'b64',name:'Encoder / Decoder',icon:'code',color:'var(--pk)',min:'mystery'},
  {id:'json',name:'JSON Formatter',icon:'puzzle',color:'var(--bl)',min:'mystery'},
  {id:'hash',name:'Hash Generator',icon:'bolt',color:'var(--or)',min:'owner'},
- {id:'panel',name:'Panel Owner',icon:'crown',color:'var(--yl)',min:'owner'},
- {id:'creator',name:'Link & Kode Creator',icon:'crown',color:'var(--pk)',min:'admin'}
+ {id:'panel',name:'Panel Owner',icon:'crown',color:'var(--yl)',min:'owner'}
 ];
-function canUse(t){ if(t.id==='creator') return !!(window.KZC && KZC.creator); return rank(role)>=rank(t.min); }
 const XR={};
 function renderExtra(){
- const n=EXTRA.filter(t=>canUse(t)).length;
- $('xhint').textContent='Role: '+(role?RL():'FREE')+' · '+n+'/'+EXTRA.length+' tools terbuka. VVIP < ??? < OWNER < DEV. Cuma OWNER dan DEV yang bisa multirole.';
- $('xgrid').innerHTML=EXTRA.map(t=>{ const ok=canUse(t); return '<button class="card'+(ok?'':' lock')+'" data-id="'+t.id+'" style="--c:'+t.color+'"><span class="st '+(ok?'ok':'')+'">'+(ok?'Buka':MINTEXT(t.min))+'</span>'+ico(ok?t.icon:'lock','big')+'<b>'+t.name+'</b><small>'+(ok?'Siap dipakai':'Butuh '+MINTEXT(t.min))+'</small></button>'; }).join('');
+ const n=EXTRA.filter(t=>rank(role)>=rank(t.min)).length;
+ $('xhint').textContent='Role: '+(role?RL():'FREE')+' · '+n+'/'+EXTRA.length+' tools terbuka. VVIP < ??? < OWNER < DEV. Cuma OWNER yang bisa multirole.';
+ $('xgrid').innerHTML=EXTRA.map(t=>{ const ok=rank(role)>=rank(t.min); return '<button class="card'+(ok?'':' lock')+'" data-id="'+t.id+'" style="--c:'+t.color+'"><span class="st '+(ok?'ok':'')+'">'+(ok?'Buka':MINTEXT(t.min))+'</span>'+ico(ok?t.icon:'lock','big')+'<b>'+t.name+'</b><small>'+(ok?'Siap dipakai':'Butuh '+MINTEXT(t.min))+'</small></button>'; }).join('');
 }
-function MINTEXT(m){ return ROLE_NAME[m]||'ADMIN'; }
+function MINTEXT(m){ return ROLE_NAME[m]; }
 $('xgrid').onclick=e=>{
  const c=e.target.closest('.card'); if(!c) return; const t=EXTRA.find(x=>x.id===c.dataset.id);
- if(!canUse(t)){ toast(t.id==='creator'?'Alat ini khusus admin yang terdaftar di Firestore.':'Butuh role '+ROLE_NAME[t.min]+'. Redeem kode dulu.'); return; }
+ if(rank(role)<rank(t.min)){ toast('Butuh role '+ROLE_NAME[t.min]+'. Redeem kode dulu.'); return; }
  $('xgrid').style.display='none'; $('xhint').style.display='none'; $('xwrap').classList.add('on'); $('xtitle').textContent=t.name; XR[t.id]($('xbody'));
 };
 $('xback').onclick=()=>{ $('xwrap').classList.remove('on'); $('xgrid').style.display=''; $('xhint').style.display=''; $('xbody').innerHTML=''; };
@@ -3932,7 +3942,7 @@ async function openChat(){
   uid=auth.currentUser.uid;if(keyUid!==uid){myPriv=null;shared={};keyUid=uid}
   try{isAdm=(await F.getDoc(F.doc(db,'admins',uid))).exists();window.__adErr=''}catch(e){isAdm=false;window.__adErr=e.code||e.message}
   if(!started){started=true;watchStories()}startChats();
-  if(!uStarted){uStarted=true;F.onSnapshot(F.query(F.collection(db,'users'),F.limit(500)),s=>{s.docChanges().forEach(c=>{U[c.doc.id]=c.doc.data()});uRes();if(dmDraw)dmDraw()},()=>uRes())}
+  if(!uStarted){uStarted=true;F.onSnapshot(F.query(F.collection(db,'users'),F.limit(500)),s=>{s.docChanges().forEach(c=>{U[c.doc.id]=nzU(c.doc.data(),c.doc.id)});uRes();if(dmDraw)dmDraw()},()=>uRes())}
   F.setDoc(F.doc(db,'users',uid),{name:user},{merge:true}).catch(()=>{});syncPP();ensureKeys().catch(()=>{});
   render();
  }catch(e){B().innerHTML='<div class="cx-empty">Gagal memuat Firestore ('+(e.code||e.message)+')</div>'}
@@ -4141,6 +4151,67 @@ function playlistPanel(getDec,addSong){const [ov,c]=ovBox();
  draw()}
 function attachSheet(o){const [ov,c]=ovBox();const b=document.createElement('b');b.textContent='Kirim lampiran';c.append(b);
  [['Foto',()=>pickPhoto(o.img)],['Polling',()=>newPoll(o.txt)],['Lokasi',()=>sendLoc(o.txt)],['Kontak',()=>sendKon(o.txt)],['Playlist chat',()=>playlistPanel(o.dec,o.add)]].forEach(([l,f])=>{const x=document.createElement('button');x.type='button';x.className='gbtn';x.textContent=l;x.onclick=()=>{ov.remove();f()};c.append(x)})}
+/* ---- Link & kode role (khusus DEV): koleksi rolelinks ---- */
+const RLR=['vvip','mystery','owner'],RLC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const rlCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>RLC[n%RLC.length]).join('');
+const durTxt=ms=>!ms?'permanen':ms>=864e5?Math.round(ms/864e5)+' hari':Math.round(ms/36e5)+' jam';
+const rlLink=c=>location.origin+location.pathname+'?role='+c;
+async function ensureFS(){if(F&&db)return;await fbReady;const A=await import(FB_URL+'firebase-app.js');F=await import(FS_URL);db=F.getFirestore(A.getApp())}
+function nzU(x,id){const ru=x&&x.roleUntil&&x.roleUntil.toMillis?x.roleUntil.toMillis():0;
+ if(ru&&ru<Date.now()&&x.role){if(id===uid)F.updateDoc(F.doc(db,'users',id),{role:F.deleteField(),roleUntil:F.deleteField(),roleCode:F.deleteField()}).catch(()=>{});x=Object.assign({},x,{role:''})}return x}
+window.kzRL={
+ open:()=>rlPanel(),
+ redeem:async(raw,top)=>{
+  const code=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<6||code.length>24)return null;
+  if(!auth||!auth.currentUser)return null;
+  try{await ensureFS();uid=auth.currentUser.uid}catch(e){return null}
+  const cref=F.doc(db,'rolelinks',code);let s;try{s=await F.getDoc(cref)}catch(e){return null}
+  if(!s.exists())return null;
+  const d=s.data(),now=Date.now(),ex=d.exp&&d.exp.toMillis?d.exp.toMillis():0;
+  if(!RLR.includes(d.role))return null;
+  if(ex<now)return{err:'Kode atau link ini sudah kedaluwarsa.'};
+  if((d.used||0)>=d.max)return{err:'Kode atau link ini sudah habis dipakai.'};
+  if((d.usedBy||[]).includes(uid))return{err:'Kamu sudah pernah memakai kode ini.'};
+  if(rank(d.role)<=rank(top))return{err:'Role kamu sekarang sudah setara atau lebih tinggi.'};
+  try{
+   const uref=F.doc(db,'users',uid);await F.setDoc(uref,{name:user},{merge:true});
+   const until=d.ms>0?now+d.ms:0,b=F.writeBatch(db);
+   b.update(cref,{used:F.increment(1),usedBy:F.arrayUnion(uid)});
+   b.update(uref,until?{role:d.role,roleUntil:F.Timestamp.fromMillis(until),roleCode:code}:{role:d.role,roleUntil:F.deleteField(),roleCode:code});
+   await b.commit();return{role:d.role,until}
+  }catch(e){return{err:e.code==='permission-denied'?'Kode nggak bisa dipakai (sudah habis, kedaluwarsa, atau role kamu bersifat permanen).':'Gagal klaim ('+(e.code||e.message)+')'}}
+ }};
+async function rlPanel(){
+ if(!auth||!auth.currentUser)return toast('Login dulu');
+ try{await ensureFS();uid=auth.currentUser.uid}catch(e){return toast('Gagal memuat Firestore')}
+ const [ov,c]=ovBox();ov.style.zIndex=94;
+ const sel=o=>{const s=document.createElement('select');s.className='cx-q';s.style.margin='0';o.forEach(([l,v])=>{const e=document.createElement('option');e.value=v;e.textContent=l;s.append(e)});return s};
+ const lab=t=>{const s=document.createElement('small');s.textContent=t;return s};
+ const cp=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Disalin'),()=>dlg({title:'Salin manual',msg:t}));
+ const draw=async()=>{
+  c.innerHTML='';const h=document.createElement('b');h.textContent='Link & kode role';
+  const sr=sel([['VVIP','vvip'],['???','mystery'],['OWNER','owner']]);
+  const sd=sel([['1 jam','3600000'],['1 hari','86400000'],['7 hari','604800000'],['30 hari','2592000000'],['Permanen','0']]);sd.value='604800000';
+  const mx=document.createElement('input');mx.className='cx-q';mx.style.margin='0';mx.type='number';mx.min=1;mx.max=100;mx.value=1;
+  const sl=sel([['1 jam','3600000'],['1 hari','86400000'],['7 hari','604800000'],['30 hari','2592000000']]);sl.value='86400000';
+  const go=document.createElement('button');go.className='gbtn';go.textContent='Buat kode & link';
+  go.onclick=async()=>{go.disabled=true;const code=rlCode(),max=Math.max(1,Math.min(100,Math.floor(+mx.value)||1));
+   try{await F.setDoc(F.doc(db,'rolelinks',code),{role:sr.value,ms:+sd.value,max,used:0,usedBy:[],exp:F.Timestamp.fromMillis(Date.now()+ +sl.value),by:uid,byName:user,ts:F.serverTimestamp()});toast('Dibuat: '+code)}
+   catch(e){toast('Gagal ('+(e.code||e.message)+')')}draw()};
+  c.append(h,lab('Satu kode bisa dipakai sebagai kode redeem atau link. Kalau jatah klaim habis atau masa berlaku lewat, otomatis kedaluwarsa.'),lab('Role yang diberikan'),sr,lab('Role aktif selama (sejak diklaim)'),sd,lab('Maksimal berapa orang yang boleh klaim'),mx,lab('Kode/link berlaku selama'),sl,go);
+  const lh=document.createElement('b');lh.textContent='Kode terakhir';c.append(lh);
+  let snap;try{snap=await F.getDocs(F.query(F.collection(db,'rolelinks'),F.orderBy('ts','desc'),F.limit(30)))}catch(e){c.append(lab('Gagal memuat daftar ('+(e.code||e.message)+'). Pastikan akunmu punya role dev di Firestore dan rules sudah dipublish.'))}
+  if(snap){if(!snap.size)c.append(lab('Belum ada kode.'));
+   snap.docs.forEach(ds=>{const d=ds.data(),id=ds.id,ex=d.exp&&d.exp.toMillis?d.exp.toMillis():0,st=(d.used||0)>=d.max?'habis':ex<Date.now()?'kedaluwarsa':'aktif';
+    const r=document.createElement('div');r.className='cx-row';r.style.flexWrap='wrap';
+    const t=document.createElement('b');t.style.flex='1 1 100%';t.style.whiteSpace='normal';t.textContent=id+' · '+(ROLE_NAME[d.role]||d.role)+' · '+durTxt(d.ms)+' · '+(d.used||0)+'/'+d.max+' · '+st;
+    const who=(d.usedBy||[]).map(x=>(U[x]&&U[x].name)||x.slice(0,5)).join(', ');
+    const b1=document.createElement('button');b1.textContent='Salin kode';b1.onclick=()=>cp(id);
+    const b2=document.createElement('button');b2.textContent='Salin link';b2.onclick=()=>cp(rlLink(id));
+    const b3=document.createElement('button');b3.className='d';b3.textContent='Hapus';b3.onclick=async()=>{if(await dlg({title:'Hapus kode?',msg:id,ok:'Hapus',danger:true})){try{await F.deleteDoc(ds.ref)}catch(e){toast('Gagal hapus')}draw()}};
+    r.append(t);if(who){const w=document.createElement('small');w.style.flex='1 1 100%';w.textContent='Dipakai: '+who;r.append(w)}r.append(b1,b2,b3);c.append(r)})}
+  const cl=document.createElement('button');cl.className='gbtn';cl.textContent='Tutup';cl.onclick=()=>ov.remove();c.append(cl)};
+ draw()}
 function mentionText(t,text,names){
  const re=/@([A-Za-z0-9_.-]+)/g;let last=0,m;text=String(text==null?'':text);const me=String(user||'').toLowerCase();
  while((m=re.exec(text))){const k=m[1].toLowerCase();if(k!=='ai'&&!names.has(k))continue;
@@ -4192,7 +4263,7 @@ function mountChat(col,delAll,hd,cr){
    const el=document.createElement('div'),cont=lu===(m.bot?'bot:'+m.uid:m.uid);el.className='cxm'+(me?' me':'')+(cont?' cont':'')+(m.bot?' bt':'')+(!first&&!shown.has(d.id)&&Date.now()-ms<15000?' kzn':'');shown.add(d.id);if(ms>newest)newest=ms;
    const pf=m.bot?{}:(U[m.uid]||{}),rs=(pf.role?String(pf.role).split(','):[]).filter(x=>ROLE_NAME[x]).sort((a,b)=>rank(b)-rank(a));
    if(!cont&&(!hd.noName||m.bot)&&(!me||rs.length)){const n=document.createElement('span');n.className='nm';n.style.color=hue(m.uid||'');n.textContent=m.name||'?';if(!m.bot)n.prepend(ppEl(pf,m.name));if(m.bot){n.style.color='#1d9bf0';n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));const bc=document.createElement('span');bc.className='rl';bc.textContent=m.bot==='ai'?'AI':'BOT';n.append(bc)}
-    if(rs.includes('dev'))n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));else if(rs.includes('owner'))n.insertAdjacentHTML('beforeend',vb('#e5261f'));
+    if(rs.includes('owner'))n.insertAdjacentHTML('beforeend',vb('#e5261f'));else if(rs.includes('dev'))n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));
     if(rs.length){const c=document.createElement('span');c.className='rl';c.textContent=rs.map(x=>x==='khusus'?(pf.title||'KHUSUS'):ROLE_NAME[x]).join(' + ');n.append(c)}el.append(n)}
    if(m.reply){const q=document.createElement('div'),qb=document.createElement('b');q.className='q';qb.textContent=m.reply.name;q.append(qb,document.createTextNode(m.reply.text));el.append(q)}
    const t=document.createElement('span'),mt=document.createElement('span');t.className='tx';
@@ -4569,177 +4640,5 @@ function viewer(list,i){
  }).catch(function(){});
 })();
 </script>
-<script>
-/* ---------- Role per akun (disimpan di Firestore) + undangan link/kode dari admin ---------- */
-(function(){
- let F=null,db=null,uid='',unR=null,last=null;
- const KZC=window.KZC={creator:false,legacy:false,migrated:false};
- const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',now=()=>Date.now();
- const rnd=n=>Array.from(crypto.getRandomValues(new Uint32Array(n))).map(x=>AL[x%AL.length]).join('');
- const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- async function fs(){await fbReady;if(!auth||!auth.currentUser)throw new Error('Masuk dulu.');if(!F){const A=await import(FB_URL+'firebase-app.js');F=await import(FB_URL+'firebase-firestore.js');db=F.getFirestore(A.getApp())}uid=auth.currentUser.uid;return F}
- async function checkCreator(){
-  try{await fs();KZC.creator=(await F.getDoc(F.doc(db,'admins',uid))).exists()}catch(e){KZC.creator=false}
-  try{renderExtra()}catch(e){}
- }
- /* ----- role dari server ----- */
- const EXPK='kalzy_rexp';
- const expMap=()=>{try{return JSON.parse(localStorage.getItem(EXPK)||'{}')}catch(e){return{}}};
- const topOf=a=>a.slice().sort((x,y)=>rank(y)-rank(x))[0]||'';
- function applyServer(sv){
-  last=sv;const exp=(sv&&sv.exp)||{},all=(sv&&sv.roles)||[];
-  const rs=all.filter(r=>ROLE_NAME[r]&&!(exp[r]&&exp[r]<=now()));
-  all.filter(r=>ROLE_NAME[r]&&exp[r]&&exp[r]<=now()&&roles.indexOf(r)>=0).forEach(r=>toast('Role '+ROLE_NAME[r]+' kamu sudah habis masa berlakunya'));
-  try{localStorage.setItem(EXPK,JSON.stringify(exp))}catch(e){}
-  const same=rs.join(',')===roles.join(',');
-  roles=rs;role=topRole();saveRole(rs.join(','));
-  try{localStorage.removeItem('kalzy_rsrc')}catch(e){}
-  if(!same)showWho();
- }
- async function startSync(){
-  if(unR){unR();unR=null}
-  try{await fs()}catch(e){return}
-  await checkCreator();
-  unR=F.onSnapshot(F.doc(db,'roles',uid),async s=>{
-   if(!s.exists()){
-    /* admin yang sudah punya role lama di perangkat ini: pindahkan sekali ke server */
-    if(KZC.creator&&roles.length&&!KZC.migrated){KZC.migrated=true;try{await F.setDoc(F.doc(db,'roles',uid),{roles:roles.slice(),exp:expMap(),via:'migrasi',ts:F.serverTimestamp()});return}catch(e){}}
-    applyServer(null);return}
-   applyServer(s.data())},()=>{});
- }
- /* ----- pakai undangan ----- */
- function canApply(r){
-  if(!ROLE_NAME[r])return 'Role tidak dikenal.';
-  if(roles.indexOf(r)>=0)return 'Kamu sudah punya role '+ROLE_NAME[r]+'.';
-  if(roles.indexOf('owner')>=0||roles.indexOf('dev')>=0||r==='owner')return '';
-  if(!roles.length||rank(r)>rank(role))return '';
-  return 'Role kamu ('+RL()+') sudah lebih tinggi. Cuma OWNER atau DEV yang bisa multirole.';
- }
- const fail=(msg,nf)=>{const e=new Error(msg);e.nf=!!nf;return e};
- function reasonOf(d){
-  if(d.active===false)return 'Kode atau link ini sudah dinonaktifkan.';
-  if(d.exp&&d.exp.toMillis()<=now())return 'Kode atau link ini sudah kedaluwarsa.';
-  if(d.max&&d.used>=d.max)return 'Kode atau link ini sudah habis dipakai.';
-  if((d.usedBy||[]).includes(uid))return 'Kamu sudah pernah memakai kode ini.';
-  return '';
- }
- async function redeemToken(tok){
-  const m=/claim=([A-Za-z0-9]+)/.exec(String(tok||''));if(m)tok=m[1];
-  tok=normCode(tok);if(tok.length<4)throw fail('Kodenya terlalu pendek.',true);
-  await fs();const ref=F.doc(db,'invites',tok),rref=F.doc(db,'roles',uid);
-  const out=await F.runTransaction(db,async tx=>{
-   const s=await tx.get(ref);if(!s.exists())throw fail('Kode atau link tidak valid.',true);
-   const x=s.data(),why=reasonOf(x);if(why)throw fail(why);
-   const rs=await tx.get(rref),old=rs.exists()?rs.data():{},exp0=old.exp||{};
-   const cur=(old.roles||[]).filter(r=>ROLE_NAME[r]&&!(exp0[r]&&exp0[r]<=now()));
-   if(cur.indexOf(x.role)>=0)throw fail('Kamu sudah punya role '+ROLE_NAME[x.role]+'.');
-   const multi=cur.indexOf('owner')>=0||cur.indexOf('dev')>=0||x.role==='owner';
-   if(!multi&&cur.length&&rank(x.role)<=rank(topOf(cur)))throw fail('Role kamu sudah lebih tinggi. Cuma OWNER atau DEV yang bisa multirole.');
-   const nr=multi?cur.concat(x.role):[x.role],exp={};
-   nr.forEach(r=>{if(r!==x.role&&exp0[r])exp[r]=exp0[r]});
-   if(+x.roleDays>0)exp[x.role]=now()+(+x.roleDays)*864e5;
-   tx.update(ref,{used:(x.used||0)+1,usedBy:F.arrayUnion(uid),usedNames:F.arrayUnion(user||'?')});
-   tx.set(rref,{roles:nr,exp,via:tok,ts:F.serverTimestamp()});
-   return {x,nr,exp};
-  });
-  applyServer({roles:out.nr,exp:out.exp});celebrate();return out.x;
- }
- /* dipanggil dari dialog Redeem: 'ok' | pesan error | 'none' (kode tidak ditemukan) */
- KZC.tryRedeem=async v=>{try{await redeemToken(v);return 'ok'}catch(e){if(e.nf)return 'none';return e.code==='permission-denied'?'Kode ini sudah habis atau tidak bisa dipakai.':(e.message||'Gagal memakai kode.')}};
- /* ----- klaim lewat link ----- */
- function pending(){
-  const m=/[#&]claim=([A-Za-z0-9]+)/.exec(location.hash);
-  if(m){try{sessionStorage.setItem('kz_claim',m[1])}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  try{return sessionStorage.getItem('kz_claim')||''}catch(e){return ''}
- }
- async function claimDialog(tok){
-  try{sessionStorage.removeItem('kz_claim')}catch(e){}
-  let d;try{await fs();const s=await F.getDoc(F.doc(db,'invites',normCode(tok)));if(!s.exists()){toast('Link atau kode tidak valid');return}d=s.data()}catch(e){toast('Gagal membaca undangan');return}
-  const bad=reasonOf(d)||canApply(d.role);
-  const ov=document.createElement('div');ov.className='cx-ov on';ov.style.zIndex=300;
-  const c=document.createElement('div');c.className='cx-card';
-  const left=d.max?Math.max(0,d.max-(d.used||0))+' dari '+d.max+' kuota tersisa':'tanpa batas pemakaian';
-  c.innerHTML='<b>Undangan role '+esc(ROLE_NAME[d.role]||d.role)+'</b><small>Dari @'+esc(d.createdName||'?')+'. Masa berlaku role: '+(d.roleDays?d.roleDays+' hari':'permanen')+'. '+left+'. Role ini akan terikat ke akun kamu.</small>'+(bad?'<small style="color:#e5261f">'+esc(bad)+'</small>':'');
-  const act=document.createElement('div');act.style.cssText='display:flex;gap:8px';
-  const ok=document.createElement('button');ok.type='button';ok.className='gbtn';ok.textContent='Klaim role';ok.disabled=!!bad;
-  ok.onclick=async()=>{ok.disabled=true;try{await redeemToken(tok);ov.remove();toast('Berhasil! Role kamu sekarang '+RL())}catch(e){ok.disabled=false;toast(e.code==='permission-denied'?'Undangan ini sudah habis atau tidak bisa dipakai.':(e.message||'Gagal klaim'))}};
-  const no=document.createElement('button');no.type='button';no.className='gbtn';no.textContent='Tutup';no.onclick=()=>ov.remove();
-  act.append(ok,no);c.append(act);ov.append(c);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov);
- }
- function runPending(){const t=pending();if(t&&auth&&auth.currentUser)claimDialog(t)}
- /* ----- admin: atur role akun ----- */
- async function roleDialog(id,name){
-  await fs();let cur={};try{const s=await F.getDoc(F.doc(db,'roles',id));if(s.exists())cur=s.data()}catch(e){}
-  const have=cur.roles||[],exp0=cur.exp||{},LIST=['dev','owner','mystery','vvip','khusus'];
-  const ov=document.createElement('div');ov.className='cx-ov on';ov.style.zIndex=300;const c=document.createElement('div');c.className='cx-card';
-  c.innerHTML='<b>Role @'+esc(name||'?')+'</b><small>Disimpan di server, terikat ke akun ini.</small>'
-   +LIST.map(r=>'<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" data-r="'+r+'"'+(have.indexOf(r)>=0?' checked':'')+'>'+esc(ROLE_NAME[r])+'</label>').join('')
-   +'<small>Masa berlaku untuk role yang baru dicentang (hari, 0 = permanen)</small><input class="ginput" id="rdD" type="number" min="0" max="3650" value="0">';
-  const act=document.createElement('div');act.style.cssText='display:flex;gap:8px';
-  const ok=document.createElement('button');ok.type='button';ok.className='gbtn';ok.textContent='Simpan';
-  ok.onclick=async()=>{const sel=[...c.querySelectorAll('[data-r]')].filter(x=>x.checked).map(x=>x.dataset.r),days=Math.max(0,Math.min(3650,Math.floor(+c.querySelector('#rdD').value||0))),exp={};
-   sel.forEach(r=>{if(have.indexOf(r)>=0){if(exp0[r])exp[r]=exp0[r]}else if(days>0)exp[r]=now()+days*864e5});
-   try{if(sel.length)await F.setDoc(F.doc(db,'roles',id),{roles:sel,exp,via:'admin',ts:F.serverTimestamp()});else await F.deleteDoc(F.doc(db,'roles',id));ov.remove();toast('Role tersimpan')}catch(e){toast('Gagal ('+(e.code||e.message)+')')}};
-  const no=document.createElement('button');no.type='button';no.className='gbtn';no.textContent='Batal';no.onclick=()=>ov.remove();
-  act.append(ok,no);c.append(act);ov.append(c);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov);
- }
- /* ----- alat Admin: buat undangan + atur role ----- */
- XR.creator=el=>{
-  const f=(t,h)=>'<div style="margin-top:8px">'+t+'</div>'+h;
-  el.innerHTML='<div class="gbox" style="text-align:left;font-size:12px;font-weight:700">'
-   +'<div>Buat link atau kode redeem. Setiap undangan punya batas pemakaian dan masa berlaku, lalu otomatis hangus. Role yang didapat tersimpan di akun pemakainya.</div>'
-   +f('Jenis','<select class="ginput" id="cvK"><option value="link">Link (sekali tekan)</option><option value="code">Kode redeem</option></select>')
-   +f('Role yang diberikan','<select class="ginput" id="cvR"><option value="vvip">VVIP</option><option value="mystery">???</option><option value="owner">OWNER</option></select>')
-   +f('Batas pemakaian, jumlah orang (0 = tanpa batas)','<input class="ginput" id="cvU" type="number" min="0" max="1000" value="1">')
-   +f('Undangan berlaku selama','<select class="ginput" id="cvE"><option value="1">1 jam</option><option value="6">6 jam</option><option value="24" selected>24 jam</option><option value="168">7 hari</option><option value="720">30 hari</option><option value="0">Tanpa batas waktu</option></select>')
-   +f('Role yang didapat bertahan (hari, 0 = permanen)','<input class="ginput" id="cvD" type="number" min="0" max="3650" value="0">')
-   +f('Jumlah dibuat (1 sampai 20)','<input class="ginput" id="cvN" type="number" min="1" max="20" value="1">')
-   +f('Kode kustom (opsional, khusus jenis kode)','<input class="ginput" id="cvC" placeholder="contoh: VVIP SPESIAL">')
-   +'<div class="grow"><button class="gbtn" id="cvG" type="button">Buat</button></div><div class="gmsg" id="cvM"></div>'
-   +'<textarea class="ta" id="cvO" readonly placeholder="Link atau kode baru muncul di sini"></textarea><button class="gbtn" id="cvCp" type="button">Salin semua</button>'
-   +'<hr><div>Buatanmu</div><div class="hist" id="cvL" style="margin-top:8px"></div>'
-   +'<hr><div>Atur role akun (langsung ke server)</div><input class="ginput" id="cvQ" placeholder="Cari username..."><div class="hist" id="cvUsers" style="margin-top:8px"></div></div>';
-  const q=i=>el.querySelector('#'+i);let rows=[],USERS=[];
-  const link=t=>location.origin+location.pathname+'#claim='+t;
-  const status=d=>d.active===false?'nonaktif':(d.exp&&d.exp.toMillis()<=now())?'kedaluwarsa':(d.max&&d.used>=d.max)?'habis':'aktif';
-  const draw=()=>{
-   q('cvL').innerHTML=rows.length?rows.map(r=>{const d=r.d,st=status(d),ex=d.exp?new Date(d.exp.toMillis()).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'tanpa batas waktu';
-    return '<div class="hi" style="flex-wrap:wrap"><span class="u" style="white-space:normal;flex:1 1 100%">'+(d.kind==='link'?'LINK ':'KODE ')+esc(r.id)+' · '+esc(ROLE_NAME[d.role])+' · '+(d.used||0)+'/'+(d.max||'∞')+' orang · sampai '+esc(ex)+' · role '+(d.roleDays?d.roleDays+' hari':'permanen')+' · <b>'+st+'</b>'+((d.usedNames||[]).length?'<br>Dipakai: '+esc(d.usedNames.join(', ')):'')+'</span><button data-cp="'+esc(r.id)+'">Salin</button>'+(st==='aktif'?'<button data-off="'+esc(r.id)+'">Nonaktifkan</button>':'')+'<button data-del="'+esc(r.id)+'">Hapus</button></div>'}).join(''):'<div class="empty">Belum ada undangan</div>';
-  };
-  const load=async()=>{try{await fs();const s=await F.getDocs(F.query(F.collection(db,'invites'),F.where('createdBy','==',uid),F.limit(100)));rows=s.docs.map(x=>({id:x.id,d:x.data()})).sort((a,b)=>(b.d.ts&&b.d.ts.toMillis?b.d.ts.toMillis():now())-(a.d.ts&&a.d.ts.toMillis?a.d.ts.toMillis():now()));draw()}catch(e){q('cvM').textContent='Gagal memuat daftar ('+(e.code||e.message)+')'}};
-  const drawU=()=>{const t=q('cvQ').value.trim().toLowerCase(),a=USERS.filter(u=>!t||u.name.toLowerCase().includes(t)).slice(0,30);q('cvUsers').innerHTML=a.length?a.map(u=>'<div class="hi"><span class="u" style="flex:1">@'+esc(u.name)+'</span><button data-set="'+esc(u.id)+'">Atur role</button></div>').join(''):'<div class="empty">Tidak ada pengguna</div>'};
-  const loadU=async()=>{try{await fs();const s=await F.getDocs(F.query(F.collection(db,'users'),F.limit(300)));USERS=s.docs.map(d=>({id:d.id,name:String(d.data().name||'?')})).sort((a,b)=>a.name.localeCompare(b.name))}catch(e){}drawU()};
-  q('cvQ').oninput=drawU;
-  q('cvUsers').onclick=e=>{const b=e.target.closest('button');if(!b)return;const u=USERS.find(x=>x.id===b.dataset.set);roleDialog(b.dataset.set,u&&u.name)};
-  q('cvG').onclick=async()=>{
-   const kind=q('cvK').value,role0=q('cvR').value,max=Math.max(0,Math.min(1000,Math.floor(+q('cvU').value||0))),hrs=Math.max(0,+q('cvE').value||0),days=Math.max(0,Math.min(3650,Math.floor(+q('cvD').value||0))),n=Math.max(1,Math.min(20,Math.floor(+q('cvN').value||1)));
-   const custom=normCode(q('cvC').value);if(kind==='code'&&custom&&custom.length<4)return q('cvM').textContent='Kode kustom minimal 4 huruf atau angka.';
-   q('cvG').disabled=true;q('cvM').textContent='Membuat...';const out=[];
-   try{await fs();
-    for(let i=0;i<(kind==='code'&&custom?1:n);i++){
-     const tok=kind==='code'&&custom?custom:(kind==='link'?rnd(16):rnd(10));
-     await F.setDoc(F.doc(db,'invites',tok),{kind,role:role0,max,used:0,usedBy:[],usedNames:[],roleDays:days,exp:hrs?F.Timestamp.fromMillis(now()+hrs*36e5):null,active:true,createdBy:uid,createdName:user||'?',ts:F.serverTimestamp()});
-     out.push(kind==='link'?link(tok):tok)}
-    q('cvO').value=out.join('\n');q('cvM').textContent=out.length+' dibuat.';await load()}
-   catch(e){q('cvM').textContent=e.code==='permission-denied'?'Ditolak. Akunmu belum terdaftar di collection admins, atau kode kustom itu sudah dipakai.':'Gagal: '+(e.message||e.code)}
-   q('cvG').disabled=false;
-  };
-  q('cvCp').onclick=()=>copyTxt(q('cvO').value);
-  q('cvL').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=rows.find(x=>x.id===(b.dataset.cp||b.dataset.off||b.dataset.del));if(!r)return;
-   if(b.dataset.cp)return copyTxt(r.d.kind==='link'?link(r.id):r.id);
-   try{await fs();if(b.dataset.off){await F.updateDoc(F.doc(db,'invites',r.id),{active:false})}else if(confirm('Hapus '+r.id+'?')){await F.deleteDoc(F.doc(db,'invites',r.id))}await load()}catch(x){q('cvM').textContent='Gagal: '+(x.code||x.message)}};
-  load();loadU();
- };
- /* ----- pasang ----- */
- fbReady.then(()=>{
-  FA.onAuthStateChanged(auth,u=>{
-   KZC.creator=false;KZC.migrated=false;if(unR){unR();unR=null}
-   if(u){startSync();runPending()}else{applyServer(null);try{renderExtra()}catch(e){}if(pending())try{showLogin()}catch(e){}}
-  });
- }).catch(()=>{});
- setInterval(()=>{if(last)applyServer(last)},30000);
-})();
-</script>
-
 </body>
 </html>
