@@ -1,10 +1,44 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<!-- (c) 2026 Kalzy & xxrakz - Kalzy Tools - nyxara.my.id. Semua hak dilindungi. Dilarang menyalin atau hosting ulang tanpa izin. ID: KZ-110A-CB33-371B -->
+<meta name="copyright" content="(c) 2026 Kalzy &amp; xxrakz - nyxara.my.id">
+<meta name="kz-id" content="KZ-110A-CB33-371B">
+<script id="kz-domain-lock">
+/* Kunci domain: web ini hanya jalan di domain resmi. Tambah domain baru di daftar ok. */
+(function(){
+ window.__kzwm='KZ-110A-CB33-371B';
+ try{
+  var h=location.hostname.toLowerCase(),ok=['nyxara.my.id','www.nyxara.my.id','kallganteng673-ai.github.io','localhost','127.0.0.1'];
+  if(!h||location.protocol==='file:'||ok.indexOf(h)>=0){console.info('Kalzy Tools - (c) Kalzy & xxrakz - '+window.__kzwm);return}
+  window.stop();
+  var HTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff3b30"><title>Kalzy Tools</title><style>'
+   +'@keyframes i{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}@keyframes w{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-5deg) scale(1.08)}}@keyframes p{from{width:0}to{width:100%}}'
+   +'.c{animation:i .35s ease both}.ic{animation:w 2s ease-in-out infinite}.pb{animation:p 3s linear both}@media(prefers-reduced-motion:reduce){.c,.ic{animation:none}}'
+   +'a.b{display:block;border:3px solid #000;box-shadow:4px 4px 0 #000;background:#ffe500;color:#000;font:700 14px monospace;padding:12px;text-decoration:none;margin-top:14px}a.b:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}'
+   +'</style></head><body style="margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#f2efe6;font-family:monospace;padding:20px;box-sizing:border-box;color:#000">'
+   +'<div class="c" style="width:100%;max-width:380px;background:#fff;border:4px solid #000;box-shadow:10px 10px 0 #ff3b30;text-align:center;overflow:hidden">'
+   +'<div style="background:#ff3b30;color:#fff;padding:10px;border-bottom:4px solid #000;font:700 12px monospace;letter-spacing:.14em">PERINGATAN</div>'
+   +'<div style="padding:22px"><div class="ic" style="width:68px;height:68px;margin:0 auto 14px;border:4px solid #000;background:#ffe500;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="square"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/></svg></div>'
+   +'<div style="font:900 24px Arial Black,Arial,sans-serif;text-transform:uppercase">Salinan tidak resmi</div>'
+   +'<p style="font-size:13px;font-weight:700;line-height:1.5;margin:12px 0 0">Web ini hanya resmi di <b>nyxara.my.id</b>. Kamu akan dialihkan ke situs asli dalam <b id="kzc">3</b> detik.</p>'
+   +'<div style="height:14px;border:3px solid #000;background:#fff;margin-top:16px"><div class="pb" style="height:100%;background:#ff4fa3"></div></div>'
+   +'<a class="b" href="https://nyxara.my.id">Buka nyxara.my.id sekarang</a></div></div></body>';
+  document.documentElement.innerHTML=HTML;
+  var n=3,iv=setInterval(function(){n--;var e=document.getElementById('kzc');if(e)e.textContent=n>0?n:0;if(n<=0)clearInterval(iv)},1000);
+  setTimeout(function(){location.replace('https://nyxara.my.id')},3000);
+ }catch(e){}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffe500">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalzy Tools">
 <title>Kalzy Tools — Downloader Lengkap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
@@ -788,6 +822,7 @@ Warna tema<div class="psw" id="psw"></div>
   </nav>
   <button class="bgt" type="button" aria-pressed="true"><span class="spk"><i></i><b></b></span><span class="bgl">Musik latar: ON</span></button>
   <button class="rdbtn" id="rdopen" type="button"><svg class="i"><use href="#crown"/></svg>Redeem</button>
+  <button class="rdbtn" id="fsbtn" type="button"><svg class="i"><use href="#video"/></svg>Layar penuh</button>
   <div class="navfoot" style="margin-top:0">Kalzy Tools © <span id="yr2"></span></div>
 </aside>
 
@@ -4602,6 +4637,21 @@ function viewer(list,i){
 })();
 </script>
 
+<script id="kz-fullscreen">
+/* Layar penuh: Android/desktop lewat Fullscreen API; iPhone lewat Tambah ke Layar Utama */
+(function(){var b=document.getElementById('fsbtn');if(!b)return;
+ var de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen;
+ var app=false;try{app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||!!navigator.standalone}catch(e){}
+ if(app){b.style.display='none';return}
+ function on(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+ function lab(){b.lastChild.nodeValue=on()?'Keluar layar penuh':'Layar penuh'}
+ b.onclick=function(){
+  try{if(typeof closeSidebar==='function')closeSidebar()}catch(e){}
+  if(!req){toast('Di iPhone: ketuk Bagikan lalu Tambah ke Layar Utama, buka dari ikon itu supaya layar penuh');return}
+  try{var r=on()?ex.call(document):req.call(de);if(r&&r.catch)r.catch(function(){toast('Browser menolak layar penuh')})}catch(e){toast('Browser menolak layar penuh')}};
+ document.addEventListener('fullscreenchange',lab);document.addEventListener('webkitfullscreenchange',lab);
+})();
+</script>
 <script id="kz-ban-js">
 /* Akun dibekukan: users/{uid}.banned === true -> seluruh aplikasi terkunci sampai admin unban */
 (function(){
@@ -4610,13 +4660,42 @@ function viewer(list,i){
   if(el===OV||el.tagName==='SCRIPT')return;
   if(on){if(!el.hasAttribute('data-kzban')&&!el.inert){el.setAttribute('data-kzban','1');el.inert=true}}
   else if(el.hasAttribute('data-kzban')){el.inert=false;el.removeAttribute('data-kzban')}})}
- function show(reason){
+ function fmt(t){try{return t&&t.toDate?t.toDate().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):''}catch(e){return ''}}
+ function show(reason,d){
   if(!OV){OV=document.createElement('div');OV.id='kzBan';OV.setAttribute('role','alertdialog');OV.setAttribute('aria-modal','true');
-   OV.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:#f2efe6;color:#000;font-family:"Space Mono",monospace';
-   OV.innerHTML='<div style="width:100%;max-width:380px;background:#fff;border:4px solid #000;box-shadow:10px 10px 0 #ff3b30;padding:22px;text-align:center"><div style="font:400 26px \'Archivo Black\',sans-serif;text-transform:uppercase">Akun dibekukan</div><p style="font-size:14px;font-weight:700;line-height:1.5;margin:14px 0">Akun ini tidak bisa memakai fitur apa pun sampai admin membuka pembekuan.</p><p id="kzBanR" style="font-size:13px;font-weight:700;margin:0 0 16px;word-break:break-word"></p><button id="kzBanO" type="button" style="width:100%;background:#ffe500;color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;font:700 14px \'Space Mono\',monospace;text-transform:uppercase;padding:12px;cursor:pointer">Keluar</button></div>';
+   OV.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:#f2efe6;color:#000;font-family:"Space Mono",monospace;overflow:auto';
+   OV.innerHTML=`<style>
+@keyframes kzBanIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes kzBanPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.08) rotate(-4deg)}}
+#kzBan .c{animation:kzBanIn .35s ease both}#kzBan .ic{animation:kzBanPulse 2.2s ease-in-out infinite}
+#kzBan button{width:100%;border:3px solid #000;box-shadow:4px 4px 0 #000;font:700 14px "Space Mono",monospace;padding:12px;cursor:pointer;margin-top:10px;color:#000}
+#kzBan button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+#kzBan .r{display:flex;gap:8px}#kzBan .r b{flex:0 0 64px;opacity:.65}#kzBan .r span{flex:1;min-width:0}
+@media (prefers-reduced-motion:reduce){#kzBan .c,#kzBan .ic{animation:none}}
+</style>
+<div class="c" style="width:100%;max-width:380px;background:#fff;border:4px solid #000;box-shadow:10px 10px 0 #ff3b30;text-align:center;overflow:hidden">
+ <div style="background:#ff3b30;color:#fff;padding:10px;border-bottom:4px solid #000;font:700 12px 'Space Mono',monospace;letter-spacing:.14em">AKSES DITUTUP</div>
+ <div style="padding:22px">
+  <div class="ic" style="width:68px;height:68px;margin:0 auto 14px;border:4px solid #000;background:#ffe500;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="square"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+  <div style="font:400 26px 'Archivo Black',sans-serif;text-transform:uppercase">Akun dibekukan</div>
+  <p style="font-size:13px;font-weight:700;line-height:1.5;margin:12px 0 16px">Akun ini tidak bisa memakai fitur apa pun sampai admin membuka pembekuan.</p>
+  <div style="text-align:left;border:3px solid #000;background:#f2efe6;padding:10px 12px;font-size:12px;font-weight:700;line-height:1.7;word-break:break-word">
+   <div class="r"><b>Akun</b><span id="kzBanU"></span></div>
+   <div class="r"><b>Sejak</b><span id="kzBanT"></span></div>
+   <div class="r"><b>Alasan</b><span id="kzBanR"></span></div>
+   <div class="r"><b>ID</b><span id="kzBanI" style="font-size:10px"></span></div>
+  </div>
+  <p style="font-size:11px;font-weight:700;opacity:.7;line-height:1.5;margin:12px 0 0">Halaman ini terbuka sendiri begitu admin membuka pembekuan. Mau banding? Kirim ID akun ke admin.</p>
+  <button id="kzBanC" type="button" style="background:#fff">Salin ID akun</button>
+  <button id="kzBanO" type="button" style="background:#ffe500">Keluar</button>
+ </div>
+</div>`;
    document.body.appendChild(OV);
-   OV.querySelector('#kzBanO').onclick=function(){try{if(typeof kzLogout==='function')kzLogout();else FA.signOut(auth)}catch(e){}};}
-  OV.querySelector('#kzBanR').textContent=reason?'Alasan: '+reason:'';
+   OV.querySelector('#kzBanO').onclick=function(){try{if(typeof kzLogout==='function')kzLogout();else FA.signOut(auth)}catch(e){}};
+   OV.querySelector('#kzBanC').onclick=function(){var t=cur,b=this;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='ID disalin';setTimeout(function(){b.textContent='Salin ID akun'},1500)},function(){b.textContent=t})};}
+  var q=function(x){return OV.querySelector(x)};
+  q('#kzBanR').textContent=reason||'-';q('#kzBanT').textContent=fmt(d&&d.bannedAt)||'-';
+  q('#kzBanU').textContent=(typeof user==='string'&&user)?'@'+user:'-';q('#kzBanI').textContent=cur;
   try{window.kzMusic&&kzMusic.stop()}catch(e){}
   try{document.querySelectorAll('audio,video').forEach(function(m){m.pause()})}catch(e){}
   lock(true)}
@@ -4632,7 +4711,7 @@ function viewer(list,i){
     if(cur!==u.uid)return;
     unsub=S.onSnapshot(S.doc(db,'users',u.uid),function(sn){
      var d=sn.exists()?sn.data():{};
-     if(d.banned===true){try{localStorage.setItem(KEY+u.uid,'1')}catch(e){}show(d.banReason||'')}
+     if(d.banned===true){try{localStorage.setItem(KEY+u.uid,'1')}catch(e){}show(d.banReason||'',d)}
      else{try{localStorage.removeItem(KEY+u.uid)}catch(e){}hide()}
     },function(){});
    }catch(e){}})();
