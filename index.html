@@ -4675,6 +4675,11 @@ function viewer(list,i){
 @keyframes kzTy{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 @media (prefers-reduced-motion:reduce){.kz-typ .kd i{animation:none}}
 </style>
+<script id="kz-creator-js">
+/* Sinkron role CREATOR dari Firestore (users/{uid}.role) ke role lokal supaya profil, badge, dan Extra Tools ikut berubah */
+window.kzSyncCreator=function(has){try{var i=roles.indexOf('creator');if(has&&i<0)roles.push('creator');else if(!has&&i>=0)roles.splice(i,1);else return;
+ role=topRole();saveRole(roles.join(','));if(typeof showWho==='function')showWho();if(typeof renderProfileCard==='function')renderProfileCard()}catch(e){}};
+</script>
 <script id="kz-staff-js">
 /* Dashboard DEV (30 menu) & OWNER (10 menu), pengumuman global, maintenance. Role dibaca dari Firestore users/{uid}.role (sama dengan yang dicek rules). */
 (function(){
@@ -4802,6 +4807,7 @@ function watch(){S.onSnapshot(S.doc(db,'config','announce'),function(s){var d=s.
 fbReady.then(function(){FA.onAuthStateChanged(auth,function(u){if(unsub){unsub();unsub=null}uid=u?u.uid:'';adminFlag=false;setRole('');if(!u)return;
  ready().then(async function(){var wa=!watch.on;watch.on=1;if(wa)watch();try{adminFlag=(await S.getDoc(S.doc(db,'admins',uid))).exists()}catch(e){}
   unsub=S.onSnapshot(S.doc(db,'users',uid),function(sn){var d=sn.exists()?sn.data():{},ru=d.roleUntil&&d.roleUntil.toMillis?d.roleUntil.toMillis():0,rs=(d.banned===true||(ru&&ru<Date.now()))?[]:String(d.role||'').split(',');
+   if(window.kzSyncCreator)window.kzSyncCreator(rs.indexOf('creator')>=0);
    setRole(rs.indexOf('creator')>=0?'creator':adminFlag||rs.indexOf('dev')>=0?'dev':rs.indexOf('owner')>=0?'owner':'')},function(){})}).catch(function(){})})}).catch(function(){});
 var st=$('style');st.textContent=".kzs-ov{position:fixed;inset:0;z-index:2000;background:#f2efe6;color:#000;font:13px 'Space Mono',monospace;display:flex;flex-direction:column}.kzs-m{z-index:2100;background:#0009;align-items:center;justify-content:center;padding:20px}.kzs-m .kzs-r{max-width:380px;width:100%;box-shadow:6px 6px 0 #000}"
 +".kzs-h{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#000;color:#ffe500;font-family:'Archivo Black',sans-serif}.kzs-b{flex:1;overflow:auto;padding:12px}"
