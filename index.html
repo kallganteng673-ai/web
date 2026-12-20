@@ -270,7 +270,7 @@ input.cb{flex:none;padding:0;width:18px;height:18px}input.rg{padding:0;width:100
 .credit .nm{display:flex;flex-wrap:wrap;gap:8px}
 .credit .nm b{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font:400 14px 'Archivo Black',sans-serif;color:#111;background:#ffffffb0;border:1px solid #fff;box-shadow:0 6px 18px color-mix(in srgb,var(--c) 40%,transparent),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .credit .nm b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
-.badge.dev{background:var(--gr);animation:glow 1.6s ease-in-out infinite}.badge.khusus{background:var(--or);animation:glow 1.6s ease-in-out infinite}.pav[data-role=dev]{outline:3px solid var(--gr)}.pav[data-role=khusus]{outline:3px solid var(--or)}
+.badge.dev{background:var(--gr);animation:glow 1.6s ease-in-out infinite}.badge.khusus{background:var(--or);animation:glow 1.6s ease-in-out infinite}.pav[data-role=dev]{outline:3px solid var(--gr)}.pav[data-role=khusus]{outline:3px solid var(--or)}.badge.creator{background:linear-gradient(90deg,#ff3d8b,#ffb800,#22e07a,#2b6bff);color:#000;animation:glow 1.6s ease-in-out infinite}.pav[data-role=creator]{outline:3px solid #ffb800}
 .chs.ck{background:#ff3b30!important}.chs.lm{box-shadow:inset 0 0 0 3px var(--bl)}
 
 /* ===== MUSIK (YouTube) ===== */
@@ -989,8 +989,8 @@ function sha256(str){
  return h.map(function(x){return x.toString(16).padStart(8,'0')}).join('')
 }
 var CODES={"303cca888eed39c9d6ea1100e7b39b1ae908dd66543699e34d2a004df1c1bbfd":"dev","88e7babe014e0f87385715825db1471da85ca5fb1215c83b76c5b0d82171d343":"khusus","c5f4321f6924972a7c09eb1bf5991613394afbd10ed79049cd2a93c5eb2501da":"owner","9331c22362660d2edd8d56487d08235cab078c40555ff0f2330f23ec08182e4d":"mystery","53598fe1bdfc93d95f4c0564fe79a599fc9a2a9cc504e36e5e16a3a5cb4ef47b":"vvip"};
-var ROLE_NAME={owner:'OWNER',dev:'DEV',mystery:'???',vvip:'VVIP',khusus:'KHUSUS'};
-function rank(r){return{dev:4,owner:3,mystery:2,vvip:1}[r]||0}
+var ROLE_NAME={creator:'CREATOR',owner:'OWNER',dev:'DEV',mystery:'???',vvip:'VVIP',khusus:'KHUSUS'};
+function rank(r){return{creator:5,dev:4,owner:3,mystery:2,vvip:1}[r]||0}
 function normCode(c){return String(c).toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function hashCode(c){return sha256('kalzy|'+normCode(c))}
 var roles=[];
@@ -2153,6 +2153,7 @@ function localAI(q){
  if (/kalzy/.test(s) && /(siapa|kenal)/.test(s))
  return 'Kalzy, atau Kalzy ganteng, adalah pencipta sekaligus owner web ini, bersama xxrakz. Aku kenal baik dengannya.';
  if (/siapa (aku|gue|gw|saya)|kenal (aku|gue|gw|saya)/.test(s)){
+ if (role==='creator') return 'Kamu CREATOR, role tertinggi di web ini, di atas DEV dan OWNER.';
  if (role==='owner') return 'Kamu punya status OWNER di web ini, jadi kamu bagian dari tim pemilik: Kalzy ganteng dan xxrakz.';
  if (role==='mystery') return 'Kamu punya role ??? , level di atas VVIP dan di bawah OWNER.';
  if (role==='vvip') return 'Kamu pengguna VVIP' + (user ? ' dengan username @' + user : '') + ', jadi akses kamu tanpa limit.';
@@ -2239,7 +2240,7 @@ kzUntil(false); setInterval(function(){ kzUntil(true); },30000);
 /* link role: ?role=KODE disimpan dulu, dibuka di kotak Redeem setelah login */
 try{ const q=new URLSearchParams(location.search).get('role'); if(q&&/^[A-Za-z0-9]{6,24}$/.test(q)){ sessionStorage.setItem('kz_rl',q.toUpperCase()); history.replaceState(null,'',location.pathname+location.hash); } }catch(e){}
 function kzPendingRole(){ try{ const c=sessionStorage.getItem('kz_rl'); if(!c||!user) return; sessionStorage.removeItem('kz_rl'); $('rerr').textContent=''; $('rok').textContent=''; $('rin').value=c; $('rov').classList.add('on'); }catch(e){} }
-$('rdopen').onclick = () => { $('rdev').style.display = roles.indexOf('dev') >= 0 ? '' : 'none'; closeSidebar(); $('rerr').textContent = ''; $('rok').textContent = ''; $('rin').value = ''; $('rov').classList.add('on'); setTimeout(() => $('rin').focus(), 50); };
+$('rdopen').onclick = () => { $('rdev').style.display = (roles.indexOf('dev') >= 0 || roles.indexOf('creator') >= 0) ? '' : 'none'; closeSidebar(); $('rerr').textContent = ''; $('rok').textContent = ''; $('rin').value = ''; $('rov').classList.add('on'); setTimeout(() => $('rin').focus(), 50); };
 $('rclose').onclick = () => $('rov').classList.remove('on');
 $('rov').addEventListener('click', e => { if (e.target === $('rov')) $('rov').classList.remove('on'); });
 function apiRole(){ return role === 'owner' ? 'owner' : rank(role) >= 1 ? 'vvip' : ''; }
@@ -2404,7 +2405,7 @@ var _PK={dn:'kalzy_pdn',bio:'kalzy_pbio',lk:'kalzy_plk',acc:'kalzy_pacc',ban:'ka
 function pget(k){try{return localStorage.getItem(_PK[k])||''}catch(e){return ''}}
 function pset(k,v){try{v?localStorage.setItem(_PK[k],v):localStorage.removeItem(_PK[k])}catch(e){toast('Gagal simpan')}}
 function vb(c){return '<svg class="vb" viewBox="0 0 24 24"><path fill="'+c+'" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><path d="M7.6 12.4l3 3 5.8-5.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
-function roleVb(){return roles.indexOf('owner')>=0?vb('#e5261f'):roles.indexOf('dev')>=0?vb('#1d9bf0'):''}
+function roleVb(){return roles.indexOf('creator')>=0?vb('#ffb800'):roles.indexOf('owner')>=0?vb('#e5261f'):roles.indexOf('dev')>=0?vb('#1d9bf0'):''}
 const ACC=['#2f6bff','#ff3d8b','#22e07a','#ffe500','#ff8a00','#b266ff','#111111'];
 function fillSw(){ const a=pget('acc')||ACC[0]; $('psw').innerHTML=ACC.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" class="'+(a===c?'on':'')+'"></button>').join(''); }
 function renderPV(){ const b=pget('ban'),l=$('plk').value.trim(); $('pov').style.setProperty('--pa',pget('acc')||ACC[0]); $('pban').style.backgroundImage=b?'url("'+b+'")':'';
@@ -4300,7 +4301,7 @@ function mountChat(col,delAll,hd,cr){
    const el=document.createElement('div'),cont=lu===(m.bot?'bot:'+m.uid:m.uid);el.className='cxm'+(me?' me':'')+(cont?' cont':'')+(m.bot?' bt':'')+(!first&&!shown.has(d.id)&&Date.now()-ms<15000?' kzn':'');shown.add(d.id);if(ms>newest)newest=ms;
    const pf=m.bot?{}:(U[m.uid]||{}),rs=(pf.role?String(pf.role).split(','):[]).filter(x=>ROLE_NAME[x]).sort((a,b)=>rank(b)-rank(a));
    if(!cont&&(!hd.noName||m.bot)&&(!me||rs.length)){const n=document.createElement('span');n.className='nm';n.style.color=hue(m.uid||'');n.textContent=m.name||'?';if(!m.bot)n.prepend(ppEl(pf,m.name));if(m.bot){n.style.color='#1d9bf0';n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));const bc=document.createElement('span');bc.className='rl';bc.textContent=m.bot==='ai'?'AI':'BOT';n.append(bc)}
-    if(rs.includes('owner'))n.insertAdjacentHTML('beforeend',vb('#e5261f'));else if(rs.includes('dev'))n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));
+    if(rs.includes('creator'))n.insertAdjacentHTML('beforeend',vb('#ffb800'));else if(rs.includes('owner'))n.insertAdjacentHTML('beforeend',vb('#e5261f'));else if(rs.includes('dev'))n.insertAdjacentHTML('beforeend',vb('#1d9bf0'));
     if(rs.length){const c=document.createElement('span');c.className='rl';c.textContent=rs.map(x=>x==='khusus'?(pf.title||'KHUSUS'):ROLE_NAME[x]).join(' + ');n.append(c)}el.append(n)}
    if(m.reply){const q=document.createElement('div'),qb=document.createElement('b');q.className='q';qb.textContent=m.reply.name;q.append(qb,document.createTextNode(m.reply.text));el.append(q)}
    const t=document.createElement('span'),mt=document.createElement('span');t.className='tx';
@@ -4514,7 +4515,7 @@ function viewDMs(){
      try{if(u.banned){if(!await dlg({title:'Unban '+(u.name||'?')+'?',msg:'Akun bisa dipakai lagi.',ok:'Unban'}))return;
        await F.setDoc(F.doc(db,'users',u.id),{banned:false,banReason:F.deleteField(),bannedAt:F.deleteField()},{merge:true});toast('Akun di-unban')}
       else{const v=await dlg({title:'Ban '+(u.name||'?')+'?',msg:'Akun nggak bisa pakai fitur apa pun sampai di-unban. Alasan (opsional):',input:true,def:'',ok:'Ban',danger:true});if(v===null)return;
-       await F.setDoc(F.doc(db,'users',u.id),{banned:true,banReason:String(v||'').trim().slice(0,100),bannedAt:F.serverTimestamp()},{merge:true});toast('Akun dibekukan')}}
+       await F.setDoc(F.doc(db,'users',u.id),{banned:true,banReason:String(v||'').trim().slice(0,100),bannedAt:F.serverTimestamp()},{merge:true});toast('Akun dibekukan');window.kzBanFx&&window.kzBanFx(u.name||u.id)}}
      catch(e){toast('Gagal ('+(e.code||e.message)+')')}};w.append(bb)}
    if(u.id!==uid){const bt=document.createElement('button');bt.textContent='Chat';bt.onclick=()=>viewDM(u.id,u.name||'?');w.append(bt)}
    l.append(w)})};
@@ -4677,6 +4678,7 @@ function viewer(list,i){
 <script id="kz-staff-js">
 /* Dashboard DEV (30 menu) & OWNER (10 menu), pengumuman global, maintenance. Role dibaca dari Firestore users/{uid}.role (sama dengan yang dicek rules). */
 (function(){
+function dv(){return role==='dev'||role==='creator'}
 var S,db,uid='',role='',adminFlag=false,cfg={},unsub=null,OV=null,BD=null,TT=null,RL=null,M=[],errs=[];
 window.addEventListener('error',function(e){errs.push(new Date().toLocaleTimeString()+' '+e.message)});
 window.addEventListener('unhandledrejection',function(e){errs.push(new Date().toLocaleTimeString()+' '+(e.reason&&e.reason.message||e.reason))});
@@ -4701,10 +4703,15 @@ async function unban(id){try{await S.updateDoc(S.doc(db,'users',id),{banned:fals
 function urow(u,re){var bs=[];
  if(adminFlag&&u.id!==uid){if(u.banned)bs.push(btn('Unban',async function(){await unban(u.id);re()}));
   else bs.push(btn('Ban',async function(){var r=await ask({title:'Ban '+(u.name||'?'),msg:'Alasan (maks 100)',input:1,ok:'Ban',danger:1});if(r===null)return;
-   try{await S.updateDoc(S.doc(db,'users',u.id),{banned:true,banReason:r.trim().slice(0,100),bannedAt:S.serverTimestamp()});log('ban',u.id,r);T('Dibanned')}catch(e){T('Gagal: '+e.code)}re()},1))}
- if(adminFlag)bs.push(btn('Role',async function(){var v=await ask({title:'Role',msg:'owner, dev, mystery, vvip, khusus (koma). Kosong = hapus',input:1,def:u.role||''});if(v===null)return;
+   try{await S.updateDoc(S.doc(db,'users',u.id),{banned:true,banReason:r.trim().slice(0,100),bannedAt:S.serverTimestamp()});log('ban',u.id,r);T('Dibanned');fx(u.name||u.id)}catch(e){T('Gagal: '+e.code)}re()},1))}
+ if(adminFlag)bs.push(btn('Role',async function(){var v=await ask({title:'Role',msg:'creator, dev, owner, mystery, vvip, khusus (koma). Kosong = hapus',input:1,def:u.role||''});if(v===null)return;
   try{await S.updateDoc(S.doc(db,'users',u.id),{role:v.trim()?v.trim():S.deleteField()});log('role',u.id,v);re()}catch(e){T('Gagal: '+e.code)}}));
  return row((u.name||'?')+(u.role?' ['+u.role+']':'')+(u.banned?' [BANNED]':''),u.id+(u.banReason?' · '+u.banReason:''),bs)}
+function fx(n){var o=$('div','kzs-fx');o.setAttribute('aria-hidden','true');
+ var st=$('div','kzs-fs');st.append($('span','','BANNED'));var sb=$('div','kzs-fn','@'+String(n||'?').slice(0,24)+' berhasil dibanned');
+ for(var i=0;i<18;i++){var q=$('i'),a=Math.PI*2*i/18,d=90+Math.random()*120;q.style.setProperty('--x',Math.round(Math.cos(a)*d)+'px');q.style.setProperty('--y',Math.round(Math.sin(a)*d)+'px');q.style.background=i%3?'#ff3b30':'#ffe500';o.append(q)}
+ o.append(st,sb);document.body.append(o);try{navigator.vibrate&&navigator.vibrate([120,60,200])}catch(e){}setTimeout(function(){o.remove()},2300)}
+window.kzBanFx=fx;
 function add(l,n,f){M.push({l:l,n:n,f:f})}
 function tl(b,acts,ph){var i=$('textarea','kzs-i');i.rows=5;i.placeholder=ph||'';var o=$('pre','kzs-r');o.style.whiteSpace='pre-wrap';if(ph!==null)b.append(i);
  Object.keys(acts).forEach(function(k){b.append(btn(k,async function(){try{o.textContent=String(await acts[k](i.value))}catch(e){o.textContent='Error: '+e.message}}))});b.append(o)}
@@ -4715,7 +4722,7 @@ function dl(name,txt,type){var a=$('a');a.href=URL.createObjectURL(new Blob([txt
 /* ===== 10 menu STAFF (owner + dev) ===== */
 add('o','Ringkasan Statistik',async function(b){
  var q=[['Total user','users'],['User dibanned','users',S.where('banned','==',true)],['Banding menunggu','appeals',S.where('status','==','pending')],['Pesan chat global','chat_global'],['Story','stories'],['Grup publik','groups',S.where('vis','==','public')]];
- if(role==='dev')q.push(['Kode role','rolelinks'],['Audit log','audit']);
+ if(dv())q.push(['Kode role','rolelinks'],['Audit log','audit']);
  for(var i=0;i<q.length;i++)b.append(row(q[i][0],String(await cnt(q[i][1],q[i][2]))))});
 add('o','Cari & Kelola User',function(b){var i=$('input','kzs-i'),o=$('div'),us=null;i.placeholder='Cari nama atau awal UID';b.append(i,o);
  async function dr(){us=us||await users();var k=i.value.trim().toLowerCase();o.replaceChildren.apply(o,us.filter(function(u){return !k||String(u.name||'').toLowerCase().indexOf(k)>=0||u.id.toLowerCase().indexOf(k)===0}).slice(0,40).map(function(u){return urow(u,function(){us=null;dr()})}))}
@@ -4775,7 +4782,7 @@ add('d','Regex Tester',function(b){tl(b,{'Uji':function(v){var l=v.split('\n'),m
 add('d','Generator Acak',function(b){tl(b,{'UUID':function(){return crypto.randomUUID()},'Password 16':function(){return rnd('ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%',16)},'Kode 10':function(){return rnd('ABCDEFGHJKMNPQRSTUVWXYZ23456789',10)}},null)});
 
 /* ===== UI ===== */
-function vis(){return M.filter(function(m){return m.l==='o'||role==='dev'})}
+function vis(){return M.filter(function(m){return m.l==='o'||dv()})}
 function title(t){OV.querySelector('.kzs-ti').textContent=t}
 function home(){RL=null;var i=$('input','kzs-i'),g=$('div','kzs-g');i.placeholder='Cari menu ('+vis().length+')';
  function dr(){var k=i.value.toLowerCase();g.replaceChildren.apply(g,vis().filter(function(m){return m.n.toLowerCase().indexOf(k)>=0}).map(function(m){var c=$('button','kzs-c',m.n);c.append($('small','',m.l==='d'?'DEV':'STAFF'));c.onclick=function(){go(m)};return c}))}
@@ -4783,8 +4790,10 @@ function home(){RL=null;var i=$('input','kzs-i'),g=$('div','kzs-g');i.placeholde
 function go(m){RL=function(){go(m)};title(m.n);var c=$('div');BD.replaceChildren(btn('← Menu',home),c);Promise.resolve().then(function(){return m.f(c)}).catch(function(e){c.append(row('Gagal',e.code||e.message))})}
 function openDash(){if(OV||!role)return;OV=$('div','kzs-ov');var h=$('div','kzs-h');h.append($('b','kzs-ti',''),btn('Tutup',close));BD=$('div','kzs-b');OV.append(h,BD);document.body.append(OV);home()}
 function close(){if(OV){OV.remove();OV=null}}
-var fab=$('button','kzs-fab');fab.type='button';fab.onclick=openDash;document.body.append(fab);
-function setRole(r){role=r;fab.style.display=r&&!document.getElementById('kzBan')?'block':'none';fab.textContent=r.toUpperCase();if(!r)close();mt()}
+var fab=$('button','gbtn');fab.type='button';fab.style.cssText='display:none;width:calc(100% - 24px);margin:0 12px 10px';
+fab.onclick=function(){var p=document.getElementById('pov');if(p)p.classList.remove('on');openDash()};
+(function(){var m=document.querySelector('#pov .md'),a=m&&m.querySelector('.ma');if(m&&a)m.insertBefore(fab,a);else document.body.append(fab)})();
+function setRole(r){role=r;fab.style.display=r&&!document.getElementById('kzBan')?'block':'none';fab.textContent='Buka Dashboard '+r.toUpperCase();if(!r)close();mt()}
 function mt(){var o=document.getElementById('kzsMt');if(cfg.maintenance&&!role){if(!o){o=$('div','kzs-ov kzs-m');o.id='kzsMt';o.style.zIndex=2147483000;o.style.background='#f2efe6';document.body.append(o)}
  var c=$('div','kzs-r');c.style.textAlign='center';c.append($('b','','MAINTENANCE'),$('small','',cfg.msg||'Sedang perbaikan.'));o.replaceChildren(c)}else if(o)o.remove()}
 function watch(){S.onSnapshot(S.doc(db,'config','announce'),function(s){var d=s.exists()?s.data():{},b=document.getElementById('kzsAn');if(!d.active||!d.text){if(b)b.remove();return}
@@ -4793,14 +4802,20 @@ function watch(){S.onSnapshot(S.doc(db,'config','announce'),function(s){var d=s.
 fbReady.then(function(){FA.onAuthStateChanged(auth,function(u){if(unsub){unsub();unsub=null}uid=u?u.uid:'';adminFlag=false;setRole('');if(!u)return;
  ready().then(async function(){var wa=!watch.on;watch.on=1;if(wa)watch();try{adminFlag=(await S.getDoc(S.doc(db,'admins',uid))).exists()}catch(e){}
   unsub=S.onSnapshot(S.doc(db,'users',uid),function(sn){var d=sn.exists()?sn.data():{},ru=d.roleUntil&&d.roleUntil.toMillis?d.roleUntil.toMillis():0,rs=(d.banned===true||(ru&&ru<Date.now()))?[]:String(d.role||'').split(',');
-   setRole(adminFlag||rs.indexOf('dev')>=0?'dev':rs.indexOf('owner')>=0?'owner':'')},function(){})}).catch(function(){})})}).catch(function(){});
-var st=$('style');st.textContent=".kzs-fab{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;display:none;background:#ffe500;color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;font:700 12px 'Space Mono',monospace;padding:10px 12px}"
-+".kzs-ov{position:fixed;inset:0;z-index:2000;background:#f2efe6;color:#000;font:13px 'Space Mono',monospace;display:flex;flex-direction:column}.kzs-m{z-index:2100;background:#0009;align-items:center;justify-content:center;padding:20px}.kzs-m .kzs-r{max-width:380px;width:100%;box-shadow:6px 6px 0 #000}"
+   setRole(rs.indexOf('creator')>=0?'creator':adminFlag||rs.indexOf('dev')>=0?'dev':rs.indexOf('owner')>=0?'owner':'')},function(){})}).catch(function(){})})}).catch(function(){});
+var st=$('style');st.textContent=".kzs-ov{position:fixed;inset:0;z-index:2000;background:#f2efe6;color:#000;font:13px 'Space Mono',monospace;display:flex;flex-direction:column}.kzs-m{z-index:2100;background:#0009;align-items:center;justify-content:center;padding:20px}.kzs-m .kzs-r{max-width:380px;width:100%;box-shadow:6px 6px 0 #000}"
 +".kzs-h{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#000;color:#ffe500;font-family:'Archivo Black',sans-serif}.kzs-b{flex:1;overflow:auto;padding:12px}"
 +".kzs-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.kzs-c{border:3px solid #000;background:#fff;box-shadow:4px 4px 0 #ff3d8b;padding:10px;text-align:left;font:700 12px 'Space Mono',monospace;color:#000;cursor:pointer}.kzs-c small{display:block;opacity:.6;margin-top:4px}"
 +".kzs-r{border:3px solid #000;background:#fff;color:#000;padding:8px;margin:8px 0;word-break:break-word}.kzs-r small{display:block;opacity:.7;white-space:pre-wrap;margin:2px 0}"
 +".kzs-k{border:3px solid #000;background:#ffe500;color:#000;padding:6px 10px;font:700 12px 'Space Mono',monospace;margin:6px 6px 0 0;cursor:pointer}.kzs-k.d{background:#ff3b30;color:#fff}"
 +".kzs-i{width:100%;border:3px solid #000;padding:8px;font:12px 'Space Mono',monospace;background:#fff;color:#000;margin:4px 0}"
++".kzs-fx{position:fixed;inset:0;z-index:2300;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0008;animation:kzsFb 2.3s ease forwards}"
++".kzs-fs{animation:kzsSh .5s .25s both}.kzs-fs span{display:block;font:400 clamp(44px,18vw,110px) 'Archivo Black',sans-serif;color:#fff;background:#ff3b30;border:6px solid #fff;box-shadow:8px 8px 0 #000;padding:2px 20px;letter-spacing:.04em;animation:kzsSt 2.3s both}"
++".kzs-fn{font:700 13px 'Space Mono',monospace;background:#fff;color:#000;border:3px solid #000;padding:6px 12px;animation:kzsFn 2.3s both}"
++".kzs-fx i{position:absolute;left:50%;top:50%;width:10px;height:10px;opacity:0;animation:kzsP 1s .3s ease-out forwards}"
++"@keyframes kzsFb{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}@keyframes kzsSt{0%{transform:scale(5) rotate(-20deg);opacity:0}20%{transform:scale(.9) rotate(-7deg);opacity:1}28%{transform:scale(1.05) rotate(-7deg)}36%,100%{transform:scale(1) rotate(-7deg);opacity:1}}"
++"@keyframes kzsSh{0%,100%{transform:translate(0)}20%{transform:translate(-9px,5px)}40%{transform:translate(9px,-6px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,4px)}}@keyframes kzsFn{0%,30%{opacity:0;transform:translateY(12px)}45%,100%{opacity:1;transform:none}}"
++"@keyframes kzsP{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}@media (prefers-reduced-motion:reduce){.kzs-fx *{animation:none!important}.kzs-fx i{display:none}}"
 +".kzs-an{position:sticky;top:0;z-index:80;padding:8px 12px;border-bottom:3px solid #000;font:700 12px 'Space Mono',monospace;color:#000;text-align:center}.kzs-t{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:2200;background:#000;color:#fff;padding:8px 14px;font:700 12px 'Space Mono',monospace}";
 document.head.append(st);
 })();
@@ -4815,17 +4830,24 @@ document.head.append(st);
   else if(el.hasAttribute('data-kzban')){el.inert=false;el.removeAttribute('data-kzban')}})}
  function fmt(t){try{return t&&t.toDate?t.toDate().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):''}catch(e){return ''}}
  function show(reason,d){
-  if(!OV){OV=document.createElement('div');OV.id='kzBan';OV.setAttribute('role','alertdialog');OV.setAttribute('aria-modal','true');
+  if(!OV){try{navigator.vibrate&&navigator.vibrate([220,90,220])}catch(e){}OV=document.createElement('div');OV.id='kzBan';OV.setAttribute('role','alertdialog');OV.setAttribute('aria-modal','true');
    OV.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:#f2efe6;color:#000;font-family:"Space Mono",monospace;overflow:auto';
    OV.innerHTML=`<style>
 @keyframes kzBanIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes kzBanPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.08) rotate(-4deg)}}
-#kzBan .c{animation:kzBanIn .35s ease both}#kzBan .ic{animation:kzBanPulse 2.2s ease-in-out infinite}
+#kzBan .c{animation:kzBanIn .4s ease 2s both}#kzBan .ic{animation:kzBanPulse 2.2s ease-in-out infinite}
 #kzBan button{width:100%;border:3px solid #000;box-shadow:4px 4px 0 #000;font:700 14px "Space Mono",monospace;padding:12px;cursor:pointer;margin-top:10px;color:#000}
 #kzBan button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
 #kzBan .r{display:flex;gap:8px}#kzBan .r b{flex:0 0 64px;opacity:.65}#kzBan .r span{flex:1;min-width:0}
-@media (prefers-reduced-motion:reduce){#kzBan .c,#kzBan .ic{animation:none}}
+@keyframes kzFlash{0%{opacity:1;background:#ff3b30}12%{background:#000}24%{background:#ff3b30}36%{background:#000}48%{background:#ff3b30}82%{opacity:1;background:#ff3b30}100%{opacity:0;visibility:hidden}}
+@keyframes kzStamp{0%{transform:scale(5) rotate(-24deg);opacity:0}22%{transform:scale(.88) rotate(-8deg);opacity:1}30%{transform:scale(1.06) rotate(-8deg)}38%,80%{transform:scale(1) rotate(-8deg);opacity:1}100%{transform:scale(1.15) rotate(-8deg);opacity:0}}
+@keyframes kzShake{0%,100%{transform:translate(0)}10%{transform:translate(-10px,5px)}20%{transform:translate(10px,-7px)}30%{transform:translate(-7px,-5px)}40%{transform:translate(7px,7px)}55%{transform:translate(-4px,3px)}70%{transform:translate(3px,-2px)}}
+#kzBan .bi{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:kzFlash 2.4s ease forwards}
+#kzBan .bi div{animation:kzShake .6s .28s both}
+#kzBan .bi span{display:block;font:400 clamp(44px,19vw,120px) 'Archivo Black',sans-serif;color:#fff;border:8px solid #fff;padding:4px 22px;letter-spacing:.04em;text-transform:uppercase;animation:kzStamp 2.4s both}
+@media (prefers-reduced-motion:reduce){#kzBan .c,#kzBan .ic{animation:none}#kzBan .bi{display:none}}
 </style>
+<div class="bi" aria-hidden="true"><div><span>BANNED</span></div></div>
 <div class="c" style="width:100%;max-width:380px;background:#fff;border:4px solid #000;box-shadow:10px 10px 0 #ff3b30;text-align:center;overflow:hidden">
  <div style="background:#ff3b30;color:#fff;padding:10px;border-bottom:4px solid #000;font:700 12px 'Space Mono',monospace;letter-spacing:.14em">AKSES DITUTUP</div>
  <div style="padding:22px">
