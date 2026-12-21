@@ -4680,6 +4680,89 @@ function viewer(list,i){
 window.kzSyncCreator=function(has){try{var i=roles.indexOf('creator');if(has&&i<0)roles.push('creator');else if(!has&&i>=0)roles.splice(i,1);else return;
  role=topRole();saveRole(roles.join(','));if(typeof showWho==='function')showWho();if(typeof renderProfileCard==='function')renderProfileCard()}catch(e){}};
 </script>
+<script id="kz-shop-js">
+/* Shop: koin (awal 5000, creator tak terbatas), item limited buatan creator, inventory, pakai item, profil & follow */
+(function(){
+var S,db,uid='',role='',banned=false,coins=null,eq={},ov=null,bd=null,TAB='shop',SB=null;
+var CR='99999999999999999999999999',HX=/^#[0-9a-f]{6}$/i;
+var $=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+var me=function(){return typeof user==='string'?user:''};
+var nf=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+var isC=function(){return role==='creator'};
+var D=function(c,i){return S.doc(db,c,i)},C=function(c){return S.collection(db,c)};
+function T(m){var d=$('div','kzs-t',m);document.body.append(d);setTimeout(function(){d.remove()},2600)}
+function btn(t,f,d){var b=$('button','kzs-k'+(d?' d':''),t);b.type='button';b.onclick=function(){f(b)};return b}
+function row(t,s){var r=$('div','kzs-r');r.append($('b','',t));if(s)r.append($('small','',s));return r}
+function ready(){return S?Promise.resolve():fbReady.then(async function(){var A=await import(FB_URL+'firebase-app.js');S=await import(FB_URL+'firebase-firestore.js');db=S.getFirestore(A.getApp())})}
+function thumb(it){var i=$('img');i.alt='';if(/^data:image\/jpeg;base64,/.test(it.img||''))i.src=it.img;i.style.cssText='width:64px;height:64px;object-fit:cover;border:3px solid #000;float:left;margin-right:8px;background:#eee';return i}
+function icard(it,bs,extra){var r=$('div','kzs-r');r.append(thumb(it),$('b','',it.name),$('small','','created by '+it.byName+' · '+it.kind+(it.kind==='title'?' "'+it.val+'"':'')+(extra?' · '+extra:'')),$('small','',it.desc||''));
+ if(it.kind!=='title'&&HX.test(it.val)){var s=$('span');s.style.cssText='display:inline-block;width:14px;height:14px;border:2px solid #000;background:'+it.val;r.append(s)}
+ var c=$('div');c.style.clear='both';r.append(c);(bs||[]).forEach(function(x){r.append(x)});return r}
+async function wallet(){if(isC())return;var s=await S.getDoc(D('wallets',uid));if(!s.exists()){await S.setDoc(D('wallets',uid),{coins:5000});coins=5000}else coins=s.data().coins}
+async function owned(id){var o={};(await S.getDocs(S.query(C('inventory'),S.where('uid','==',id)))).forEach(function(d){o[d.data().item]=1});return o}
+
+async function buy(id,it,b){
+ if(!isC()&&coins<it.price){T('Koin kamu kurang');return}
+ b.disabled=true;var o=S.doc(C('orders')),w=S.writeBatch(db),p=isC()?0:it.price;
+ w.set(o,{buyer:uid,item:id,price:p,ts:S.serverTimestamp()});
+ w.update(D('items',id),{stock:S.increment(-1),last:o.id});
+ w.set(D('inventory',uid+'_'+id),{uid:uid,item:id,last:o.id});
+ if(!isC())w.update(D('wallets',uid),{coins:S.increment(-p),last:o.id});
+ try{await w.commit();if(!isC())coins-=p;T('Berhasil dibeli');go()}catch(e){T('Gagal: '+(e.code||e.message));b.disabled=false}}
+
+async function vShop(b){var own=await owned(uid),d=(await S.getDocs(S.query(C('items'),S.orderBy('ts','desc'),S.limit(60)))).docs;
+ if(!d.length)b.append(row('Belum ada item','Creator belum menjual apa pun.'));
+ d.forEach(function(x){var it=x.data(),has=!!own[x.id],k=btn(has?'Sudah punya':it.stock<1?'Habis':'Beli '+nf(it.price)+' koin',function(bt){buy(x.id,it,bt)});k.disabled=has||it.stock<1;b.append(icard(it,[k],'sisa '+it.stock+'/'+it.max))})}
+
+async function vInv(b){var own=Object.keys(await owned(uid));if(!own.length)b.append(row('Inventory kosong','Beli item di tab Shop.'));
+ var F={title:'eqTitle',color:'eqColor',frame:'eqFrame'};
+ for(var i=0;i<own.length;i++){(function(id,it){if(!it)return;var f=F[it.kind],on=eq[f]===id;
+  b.append(icard(it,[btn(on?'Lepas':'Pakai',async function(){var v={};v[f]=on?'':id;try{await S.updateDoc(D('users',uid),v);eq[f]=v[f];T(on?'Dilepas':'Dipakai');go()}catch(e){T('Gagal: '+(e.code||e.message))}})],on?'DIPAKAI':''))})(own[i],(await S.getDoc(D('items',own[i]))).data())}}
+
+function vPpl(b){var i=$('input','kzs-i'),o=$('div'),us=null;i.placeholder='Cari nama';b.append(i,o);
+ async function dr(){us=us||(await S.getDocs(S.query(C('users'),S.limit(500)))).docs.map(function(d){return Object.assign({id:d.id},d.data())});var k=i.value.trim().toLowerCase();
+  o.replaceChildren.apply(o,us.filter(function(u){return !k||String(u.name||'').toLowerCase().indexOf(k)>=0}).slice(0,40).map(function(u){var r=row(u.name||'?');r.append(btn('Lihat profil',function(){prof(u.id)}));return r}))}
+ i.oninput=dr;return dr()}
+
+async function prof(id){var u=(await S.getDoc(D('users',id))).data()||{},c=$('div');bd.replaceChildren(btn('← Kembali',go),c);
+ var cn=async function(f){try{return (await S.getCountFromServer(S.query(C('follows'),S.where(f,'==',id)))).data().count}catch(e){return '?'}};
+ var fo=await cn('b'),fg=await cn('a'),fl=id!==uid&&(await S.getDoc(D('follows',uid+'_'+id))).exists(),E={};
+ for(var k of [u.eqTitle,u.eqColor,u.eqFrame]){if(k)E[k]=(await S.getDoc(D('items',k))).data()||{}}
+ var pick=function(id2){var v=(E[id2]||{}).val;return v};
+ var h=row('');h.style.borderColor=HX.test(pick(u.eqFrame))?pick(u.eqFrame):'#000';var n=h.firstChild;n.textContent=u.name||'?';if(HX.test(pick(u.eqColor)))n.style.color=pick(u.eqColor);
+ if(u.eqTitle&&pick(u.eqTitle))h.append($('small','','['+String(pick(u.eqTitle)).slice(0,24)+']'));
+ h.append($('small','',fo+' follower · '+fg+' following'));
+ if(id!==uid)h.append(btn(fl?'Unfollow':'Follow',async function(){try{if(fl)await S.deleteDoc(D('follows',uid+'_'+id));else await S.setDoc(D('follows',uid+'_'+id),{a:uid,b:id,ts:S.serverTimestamp()});prof(id)}catch(e){T('Gagal: '+(e.code||e.message))}}));
+ c.append(h);var own=Object.keys(await owned(id));c.append(row('Item dimiliki ('+own.length+')'));
+ for(var j=0;j<own.length;j++){var it=(await S.getDoc(D('items',own[j]))).data();if(it)c.append(icard(it,[]))}}
+
+function shrink(f){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var c=document.createElement('canvas'),s=Math.min(1,256/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.8,u;do{u=c.toDataURL('image/jpeg',q);q-=.1}while(u.length>68000&&q>.2);u.length>70000?rej(new Error('Gambar terlalu besar')):res(u)};im.src=r.result};r.readAsDataURL(f)})}
+function vMk(b){var f={};[['name','Nama item (maks 40)','text'],['desc','Deskripsi (maks 200)','text'],['price','Harga (koin)','number'],['stock','Stok limited','number']].forEach(function(a){var i=$('input','kzs-i');i.placeholder=a[1];i.type=a[2];if(a[0]==='name')i.maxLength=40;if(a[0]==='desc')i.maxLength=200;f[a[0]]=i;b.append(i)});
+ var kd=$('select','kzs-i');[['title','Title (tag di samping nama)'],['color','Warna nama'],['frame','Bingkai profil']].forEach(function(o){var p=$('option','',o[1]);p.value=o[0];kd.append(p)});
+ var vl=$('input','kzs-i');vl.placeholder='Teks title (maks 24)';vl.maxLength=24;var cp=$('input','kzs-i');cp.type='color';cp.style.display='none';
+ kd.onchange=function(){var t=kd.value==='title';vl.style.display=t?'':'none';cp.style.display=t?'none':''};
+ var im=$('input','kzs-i');im.type='file';im.accept='image/*';
+ b.append(kd,vl,cp,$('small','','Gambar item'),im,btn('Rilis item',async function(bt){
+  try{var p=+f.price.value,s=+f.stock.value,n=f.name.value.trim(),v=kd.value==='title'?vl.value.trim():cp.value;
+   if(!n||!Number.isInteger(p)||p<1||!Number.isInteger(s)||s<1||!v||!im.files[0])return T('Lengkapi semua kolom dan gambar');
+   bt.disabled=true;var g=await shrink(im.files[0]);
+   await S.addDoc(C('items'),{name:n,desc:f.desc.value.trim().slice(0,200),price:p,stock:s,max:s,kind:kd.value,val:v,img:g,by:uid,byName:me().slice(0,40),ts:S.serverTimestamp()});
+   T('Item dirilis');TAB='shop';go()}catch(e){T('Gagal: '+(e.code||e.message));bt.disabled=false}}));return Promise.resolve()}
+
+function go(){var bar=$('div'),body=$('div');[['shop','Shop'],['inv','Inventory'],['ppl','Orang']].concat(isC()?[['mk','Buat Item']]:[]).forEach(function(t){var k=btn(t[1],function(){TAB=t[0];go()});if(TAB===t[0])k.style.background='#ff3d8b';bar.append(k)});
+ ov.querySelector('.kzs-ti').textContent='Saldo: '+(isC()?CR:nf(coins==null?0:coins))+' koin';bd.replaceChildren(bar,body);
+ ({shop:vShop,inv:vInv,ppl:vPpl,mk:vMk}[TAB])(body).catch(function(e){body.append(row('Gagal',e.code||e.message))})}
+function open(){if(ov||!uid||banned)return;var p=document.getElementById('pov');if(p)p.classList.remove('on');
+ ov=$('div','kzs-ov');var h=$('div','kzs-h');h.append($('b','kzs-ti',''),btn('Tutup',function(){ov.remove();ov=null}));bd=$('div','kzs-b');ov.append(h,bd);document.body.append(ov);
+ ready().then(wallet).then(go).catch(function(e){bd.append(row('Gagal',e.code||e.message))})}
+SB=$('button','gbtn','Shop & Item');SB.type='button';SB.style.cssText='display:none;width:calc(100% - 24px);margin:0 12px 10px';SB.onclick=open;
+(function(){var m=document.querySelector('#pov .md'),a=m&&m.querySelector('.ma');if(m&&a)m.insertBefore(SB,a);else document.body.append(SB)})();
+var un=null;
+fbReady.then(function(){FA.onAuthStateChanged(auth,function(u){if(un){un();un=null}uid=u?u.uid:'';coins=null;role='';banned=false;SB.style.display='none';if(ov){ov.remove();ov=null}if(!u)return;
+ ready().then(function(){un=S.onSnapshot(D('users',uid),function(sn){var d=sn.exists()?sn.data():{},ru=d.roleUntil&&d.roleUntil.toMillis?d.roleUntil.toMillis():0;banned=d.banned===true;
+  role=(!banned&&!(ru&&ru<Date.now())&&String(d.role||'').split(',').indexOf('creator')>=0)?'creator':'';eq={eqTitle:d.eqTitle||'',eqColor:d.eqColor||'',eqFrame:d.eqFrame||''};SB.style.display=banned?'none':'block'},function(){})}).catch(function(){})})}).catch(function(){});
+})();
+</script>
 <script id="kz-staff-js">
 /* Dashboard DEV (30 menu) & OWNER (10 menu), pengumuman global, maintenance. Role dibaca dari Firestore users/{uid}.role (sama dengan yang dicek rules). */
 (function(){
