@@ -854,6 +854,7 @@ Warna tema<div class="psw" id="psw"></div>
 
   <!-- DOWNLOAD -->
   <section class="pane on" id="p-dl">
+    <button class="rdbtn" type="button" style="margin-bottom:12px;width:100%;background:var(--yl)" onclick="document.getElementById('bpOpen').click()"><svg class="i"><use href="#controller"/></svg>Main Balap F1 3D</button><button class="rdbtn" type="button" style="margin-bottom:12px;width:100%;background:var(--or)" onclick="document.getElementById('dlOpen').click()"><svg class="i"><use href="#controller"/></svg>Main Dreadlight 3D</button>
     <div class="chips" id="chips"></div>
     <div class="panel">
       <div class="lbl"><svg class="i"><use href="#link"/></svg><span id="lbl">Link video</span></div>
@@ -3625,6 +3626,13 @@ var cg=null,sig=null,ign=0,lw=0,fv=document.createElement('button');fv.id='gFav'
 function fvs(){fv.classList.toggle('on',GS.f.indexOf(cg)>-1)}
 fv.onclick=function(){if(!cg)return;var i=GS.f.indexOf(cg);i>-1?GS.f.splice(i,1):GS.f.push(cg);sv();fvs();pop(i>-1?'Favorit dihapus':'Ditambah ke favorit')};
 var _og=openGame;openGame=function(id){_og(id);cg=id;var s=GS.g[id]=GS.g[id]||{p:0,b:0};s.p++;s.t=Date.now();GS.last=id;sig=null;ign=Date.now()+700;sv();fvs();xp(3)};
+/* Apex GP & DREADLIGHT: kartu kategori 3D, otomatis masuk Favorit */
+(function(){var D={apex3d:'bpOpen',dread3d:'dlOpen'};
+ GAMES.unshift({id:'apex3d',name:'Apex GP',cat:'3D',color:'var(--yl)',icon:'controller'},{id:'dread3d',name:'DREADLIGHT',cat:'3D',color:'var(--or)',icon:'controller'});
+ if(K.CATS.indexOf('3D')<0)K.CATS.splice(1,0,'3D');
+ if(!GS.fav3d){Object.keys(D).forEach(function(id){if(GS.f.indexOf(id)<0)GS.f.push(id)});GS.fav3d=1;sv()}
+ var o=openGame;openGame=function(id){if(!D[id])return o(id);var x=GS.g[id]=GS.g[id]||{p:0,b:0};x.p++;x.t=Date.now();sv();document.getElementById(D[id]).click()};
+ K.rg()})();
 $('gback').addEventListener('click',function(){cg=null;K.rg()});
 $('gRand').onclick=function(){openGame(GAMES[rnd(0,GAMES.length-1)].id)};
 $('gLast').onclick=function(){if(GS.last)openGame(GS.last);else pop('Belum ada game')};
@@ -4946,6 +4954,16 @@ var openGame=function(file){
 document.getElementById('dlOpen').onclick=function(){openGame('dreadlight.html')};
 document.getElementById('bpOpen').onclick=function(){openGame('balap.html')};
 })();
+</script>
+<script>
+/* sembunyikan tombol Shop & Akun di bagian atas, dari mana pun munculnya */
+(function(){var re=/^(shop|akun)$/i,t=0;
+function run(){t=0;document.querySelectorAll('button,a,div,span').forEach(function(e){
+ if(!re.test(e.textContent.trim()))return;var r=e.getBoundingClientRect();if(!r.height||r.top>90)return;
+ var p=e.parentElement;e.style.setProperty('display','none','important');
+ if(p&&p!==document.body&&/^(shop\s*akun|akun\s*shop)$/i.test(p.textContent.trim()))p.style.setProperty('display','none','important')})}
+new MutationObserver(function(){if(!t)t=setTimeout(run,100)}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('load',run)})();
 </script>
 </body>
 </html>
