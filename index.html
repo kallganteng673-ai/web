@@ -760,6 +760,12 @@ canvas.gcanvas{max-width:100%;height:auto;touch-action:none}
   <section class="rd-box"><h3>Tata cara</h3>
    <ol><li>Tempel kodenya di kotak Redeem kode.</li><li>Tekan Redeem, role langsung aktif.</li></ol>
    <p>VVIP, ???, OWNER, dan DEV bisa unduh video HD tanpa limit.</p></section>
+   <section class="rd-box"><h3>Beli role (QRIS)</h3>
+    <button class="rd-btn kzbuy" type="button" data-r="vvip">VVIP - Rp5.000</button>
+    <button class="rd-btn kzbuy" type="button" data-r="mystery">??? - Rp15.000</button>
+    <button class="rd-btn kzbuy" type="button" data-r="owner">OWNER - Rp30.000</button>
+    <button class="rd-btn kzbuy" type="button" data-r="dev">DEV - Rp50.000</button>
+    <p id="kzInfo"></p><div id="kzQr" style="background:#fff;padding:12px;width:max-content;display:none"></div></section>
   <section class="rd-box"><h3>Redeem kode</h3>
    <input class="li" id="rin" maxlength="30" placeholder="masukkan kode" autocomplete="off" autocapitalize="off">
    <div class="lerr" id="rerr"></div><div class="lok" id="rok"></div>
@@ -4211,7 +4217,7 @@ function playlistPanel(getDec,addSong){const [ov,c]=ovBox();
 function attachSheet(o){const [ov,c]=ovBox();const b=document.createElement('b');b.textContent='Kirim lampiran';c.append(b);
  [['Foto',()=>pickPhoto(o.img)],['Polling',()=>newPoll(o.txt)],['Lokasi',()=>sendLoc(o.txt)],['Kontak',()=>sendKon(o.txt)],['Playlist chat',()=>playlistPanel(o.dec,o.add)]].forEach(([l,f])=>{const x=document.createElement('button');x.type='button';x.className='gbtn';x.textContent=l;x.onclick=()=>{ov.remove();f()};c.append(x)})}
 /* ---- Link & kode role (khusus DEV): koleksi rolelinks ---- */
-const RLR=['vvip','mystery','owner'],RLC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const RLR=['vvip','mystery','owner','dev'],RLC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rlCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>RLC[n%RLC.length]).join('');
 const durTxt=ms=>!ms?'permanen':ms>=864e5?Math.round(ms/864e5)+' hari':Math.round(ms/36e5)+' jam';
 const rlLink=c=>location.origin+location.pathname+'?role='+c;
@@ -4964,6 +4970,40 @@ function run(){t=0;document.querySelectorAll('button,a,div,span').forEach(functi
  if(p&&p!==document.body&&/^(shop\s*akun|akun\s*shop)$/i.test(p.textContent.trim()))p.style.setProperty('display','none','important')})}
 new MutationObserver(function(){if(!t)t=setTimeout(run,100)}).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('load',run)})();
+</script>
+<script>
+(function(){
+var W='https://kalzy-bayar.kallganteng673.workers.dev', KEY='kz_order', timer;
+var info=document.getElementById('kzInfo'), box=document.getElementById('kzQr');
+function qrLib(){ return window.QRCode?Promise.resolve():new Promise(function(ok,no){var c=document.createElement('script');c.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';c.onload=ok;c.onerror=no;document.head.appendChild(c)}) }
+async function show(o){
+  await qrLib(); box.innerHTML=''; box.style.display='block'; new QRCode(box,{text:o.qr,width:220,height:220});
+  info.textContent='Bayar PAS Rp'+Number(o.total).toLocaleString('id-ID')+'. Menunggu pembayaran...';
+  clearInterval(timer); timer=setInterval(function(){cek(o)},5000);
+}
+async function cek(o){
+  try{
+    var d=await (await fetch(W+'/cek?t='+o.token)).json();
+    if(d.done){ clearInterval(timer); localStorage.removeItem(KEY); box.style.display='none';
+      if(rank(d.role)>rank(role)){ roles=[d.role]; role=d.role; saveRole(role); showWho(); }
+      info.textContent='Lunas! Role kamu sekarang '+RL()+'.'; }
+    else if(d.status==='paid') info.textContent='Sudah dibayar, role belum masuk. Mencoba lagi...';
+    else if(d.status==='expired'){ clearInterval(timer); localStorage.removeItem(KEY); box.style.display='none'; info.textContent='QR kedaluwarsa, pilih lagi.'; }
+  }catch(e){}
+}
+document.querySelectorAll('.kzbuy').forEach(function(b){ b.onclick=async function(){
+  if(typeof user==='undefined'||!user){ info.textContent='Login dulu ya.'; return; }
+  info.textContent='Bikin QR...';
+  try{
+    if(rank(b.dataset.r)<=rank(role)){ info.textContent='Role kamu udah setara atau lebih tinggi.'; return; }
+    var t=await auth.currentUser.getIdToken();
+    var o=await (await fetch(W+'/buat?r='+b.dataset.r,{headers:{Authorization:'Bearer '+t}})).json();
+    if(!o.qr){ info.textContent=o.error||'Gagal bikin QR'; return; }
+    localStorage.setItem(KEY,JSON.stringify(o)); await show(o);
+  }catch(e){ info.textContent='Gagal konek ke server.'; }
+}});
+try{ var o=JSON.parse(localStorage.getItem(KEY)); if(o) show(o); }catch(e){}
+})();
 </script>
 </body>
 </html>
